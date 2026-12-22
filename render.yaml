@@ -1,0 +1,60 @@
+# Render Blueprint: Render dashboard -> New -> Blueprint -> pick this repo.
+# Values marked sync:false are asked for in the dashboard; copy them from backend/.env (never commit them).
+services:
+  - type: web
+    name: jive-api
+    runtime: python
+    plan: starter            # always on; the free plan sleeps and breaks WhatsApp link previews
+    region: singapore        # next to the Neon database (ap-southeast-1)
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: none          # site and API are on different domains
+      - key: TRUST_PROXY
+        value: "true"
+      # The website's https address, no trailing slash (e.g. https://jive-experiences.vercel.app)
+      - key: CORS_ORIGINS
+        sync: false
+      - key: PUBLIC_SITE_URL
+        sync: false
+      # The same address with a trailing slash; link previews are cut from the live page
+      - key: FRONTEND_INDEX
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_FROM_NAME
+        sync: false
