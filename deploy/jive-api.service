@@ -1,0 +1,18 @@
+# /etc/systemd/system/jive-api.service
+[Unit]
+Description=JIVE Events API
+After=network.target
+
+[Service]
+User=jive
+WorkingDirectory=/srv/jive/backend
+EnvironmentFile=/srv/jive/backend/.env
+# NOTE: rate limits are counted per worker process
+ExecStart=/srv/jive/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8010 --workers 2 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
