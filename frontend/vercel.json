@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/events/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|slackbot|linkedinbot|discordbot|skypeuripreview|applebot|googlebot|bingbot|instagram|imessage).*"
+        }
+      ],
+      "destination": "https://jive-api-s4ud.onrender.com/share/events/:slug"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
