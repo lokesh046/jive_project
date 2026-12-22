@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     environment: Literal["development", "production"] = "development"
     # True only when exactly one trusted reverse proxy (nginx) sits in front and appends X-Forwarded-For
     trust_proxy: bool = False
+    # How many trusted proxies append to X-Forwarded-For (nginx alone: 1; Vercel in front of Render: usually 2).
+    trust_proxy_hops: int = 1
+    # Temporary: log the raw X-Forwarded-For so the right hop count can be read from the host's logs.
+    debug_client_ip: bool = False
     session_hours: int = 12
     # Where visitors open the site (no trailing slash): used in link previews.
     public_site_url: str = "http://localhost:5173"

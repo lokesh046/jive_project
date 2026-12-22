@@ -1,3 +1,4 @@
+import logging
 import threading
 import time
 from collections import defaultdict, deque
@@ -6,13 +7,19 @@ from fastapi import HTTPException, Request
 
 from app.core.config import settings
 
+log = logging.getLogger(__name__)
+
 
 def client_ip(request: Request) -> str:
     if settings.trust_proxy:
-        # our single trusted proxy appends the real peer last; earlier entries are client-supplied
+        # Each trusted proxy appends the address it saw, so the real client is `hops` entries from the end;
+        # anything earlier was supplied by the client and cannot be trusted.
         fwd = request.headers.get("x-forwarded-for", "")
-        if fwd:
-            return fwd.split(",")[-1].strip()
+        if settings.debug_client_ip:
+            log.warning("client-ip debug xff=%r peer=%s", fwd, request.client.host if request.client else None)
+        parts = [p.strip() for p in fwd.split(",") if p.strip()]
+        if parts:
+            return parts[max(0, len(parts) - max(1, settings.trust_proxy_hops))]
     return request.client.host if request.client else "unknown"
 
 

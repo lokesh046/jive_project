@@ -105,3 +105,21 @@ def test_production_config_validation():
 def test_invalid_samesite_rejected():
     with pytest.raises(Exception):
         Settings(cookie_samesite="sometimes", _env_file=None)
+
+
+def test_two_trusted_proxies_use_the_second_from_last_hop(monkeypatch):
+    from starlette.requests import Request
+
+    def req(xff):
+        return Request({"type": "http", "headers": [(b"x-forwarded-for", xff.encode())], "client": ("10.0.0.1", 1)})
+
+    monkeypatch.setattr(settings, "trust_proxy", True)
+    monkeypatch.setattr(settings, "trust_proxy_hops", 2)
+    # client, then the address the first proxy saw (Vercel), appended by the second proxy (Render)
+    assert ratelimit.client_ip(req("203.0.113.7, 76.76.21.9")) == "203.0.113.7"
+    # a client-forged first entry sits further left and is ignored
+    assert ratelimit.client_ip(req("6.6.6.6, 203.0.113.7, 76.76.21.9")) == "203.0.113.7"
+    # fewer entries than hops: fall back to the leftmost rather than failing
+    assert ratelimit.client_ip(req("76.76.21.9")) == "76.76.21.9"
+    monkeypatch.setattr(settings, "trust_proxy_hops", 1)
+    assert ratelimit.client_ip(req("203.0.113.7, 76.76.21.9")) == "76.76.21.9"
