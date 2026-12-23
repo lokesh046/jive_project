@@ -5,6 +5,7 @@
  * (https://aboichuk.com/privacy/#license) · ref ab-fbf82ebd
  */
 import { useEffect, useRef, useState } from "react";
+import { isLowEnd } from "../lib/device";
 import { api } from "../api/client";
 import { sizedUrl } from "../gallery/layout";
 
@@ -124,7 +125,7 @@ export function HeroSphere() {
             x1: Math.max(...boxes.map((b) => b.right)) - cx + mg, y1: Math.max(...boxes.map((b) => b.bottom)) - cy + mg,
           }
         : { x0: -r.width / 4, y0: -r.height / 8, x1: r.width / 4, y1: r.height / 8 };
-      setLay(layout(r.width, r.height, safe, ROWS, FOV, FILL, images.length));
+      setLay(layout(r.width, r.height, safe, isLowEnd ? 7 : ROWS, FOV, FILL, images.length));
     };
     run();
     const ro = new ResizeObserver(run);

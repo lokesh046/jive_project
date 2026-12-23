@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { isLowEnd, maxPixelRatio } from "../lib/device";
 
 export type PortalPhoto = { src: string; alt: string };
 
@@ -50,8 +51,17 @@ type Mark = { font: string; size: number; x: number; y: number; cx: number; cy: 
  * through the empty pixels. Returns the counter's box and the letter's ink box, both as shares of the font
  * size from the letter's origin on the baseline.
  */
+const counters = new Map<string, ReturnType<typeof findCounter>>();
+/** The counter search scans a 600 x 600 canvas, so it runs once per letter and font, not on every resize. */
 function counterOf(ch: string, family: string, weight: number) {
-  const S = 300;
+  const key = `${ch}|${family}|${weight}`;
+  let found = counters.get(key);
+  if (!found) counters.set(key, (found = findCounter(ch, family, weight)));
+  return found;
+}
+
+function findCounter(ch: string, family: string, weight: number) {
+  const S = isLowEnd ? 160 : 300;
   const c = document.createElement("canvas");
   c.width = c.height = S * 2;
   const g = c.getContext("2d", { willReadFrequently: true })!;
@@ -151,12 +161,14 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
     };
 
     // Sizes the wordmark to the screen and finds where its window is.
-    const measure = () => {
+    const measure = (force = false) => {
       const w = cv.clientWidth;
       const h = cv.clientHeight;
       // Not laid out yet (a hidden tab or a frame still sizing): wait for the resize that follows.
       if (!w || !h) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // Resizing a canvas clears it and costs a repaint: skip resizes that change nothing (a phone's address bar, a font event).
+      if (!force && w === size.w && h === size.h && mark) return;
+      const dpr = Math.min(maxPixelRatio, window.devicePixelRatio || 1);
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);
       size = { w, h, dpr };
@@ -239,10 +251,11 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
     recolour();
     window.addEventListener("scroll", wake, { passive: true });
     const ro = new ResizeObserver(() => measure());
+    const remeasure = () => measure(true);
     ro.observe(cv);
     // Measured again once the font has loaded, so the window lines up with the real letter.
-    document.fonts.ready.then(measure);
-    document.fonts.addEventListener("loadingdone", measure);
+    document.fonts.ready.then(remeasure);
+    document.fonts.addEventListener("loadingdone", remeasure);
 
     function tick(now: number) {
       const dt = Math.min(0.05, (now - then) / 1000);
@@ -256,7 +269,7 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
       // The photo sits a little deeper than the wordmark: it drifts up and eases back as you go in, so it reads
       // as a view through the letter rather than a picture pasted behind it.
       const e = k * 0.6 + smooth(k) * 0.4;
-      photo.current!.style.transform = `translate3d(0, ${((1 - e) * window.innerHeight * 0.07).toFixed(1)}px, 0) scale(${(1.3 - 0.3 * e).toFixed(4)})`;
+      photo.current!.style.transform = `translate3d(0, ${((1 - e) * window.innerHeight * 0.07).toFixed(1)}px, 0) scale(${((isLowEnd ? 1.12 : 1.3) - (isLowEnd ? 0.12 : 0.3) * e).toFixed(4)})`;
       hint.current!.style.opacity = (0.75 * (1 - clamp(p / 0.05, 0, 1))).toFixed(3);
       if (!landed && p > 0.93) {
         landed = true;
@@ -276,7 +289,7 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
       cv.removeEventListener("animationend", settle);
       cv.removeEventListener("animationcancel", settle);
       window.clearTimeout(riseTimer);
-      document.fonts.removeEventListener("loadingdone", measure);
+      document.fonts.removeEventListener("loadingdone", remeasure);
     };
   }, [word, pick, ground, ink, weight]);
 

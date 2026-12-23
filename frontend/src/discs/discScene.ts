@@ -1,3 +1,4 @@
+import { isLowEnd } from "../lib/device";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { EventItem } from "../types";
@@ -17,8 +18,8 @@ function artworkUrl(url: string) {
 export function createDiscScene(host: HTMLElement, options: Options): DiscControls {
   const { events, initial, onSelect, onOpen, onFailure } = options;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2.5));
+  const renderer = new THREE.WebGLRenderer({ antialias: !isLowEnd, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isLowEnd ? 1 : 2));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps artwork colours true instead of washing them out

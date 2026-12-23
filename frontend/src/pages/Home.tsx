@@ -12,11 +12,9 @@ function Hero() {
     <section className="hero hero-3d" aria-labelledby="hero-title">
       <HeroSphere />
       <div className="brand-stage">
-        <h1 id="hero-title" className="sculpted-logo" aria-label="JIVE Experiences">
-          <span className="logo-depth" aria-hidden="true">JIVE</span>
-          <span className="logo-face" aria-hidden="true">JIVE</span>
+        <h1 id="hero-title" className="sculpted-logo sculpted-logo-image">
+          <img src="/brand/jive-gold-3d.png" alt="JIVE Experiences" width={2078} height={757} fetchPriority="high" />
         </h1>
-        <p className="hero-descriptor">EXPERIENCES</p>
       </div>
       <div className="hero-bottom"><a href="#events" className="text-link">Discover the events <span aria-hidden="true">↓</span></a></div>
     </section>
