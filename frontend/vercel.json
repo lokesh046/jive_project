@@ -1,5 +1,9 @@
 {
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.jivexp.com" }], "destination": "https://jivexp.com/:path*", "permanent": true }
+  ],
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "https://jive-api-s4ud.onrender.com/share/sitemap.xml" },
     {
       "source": "/events/:slug",
       "has": [

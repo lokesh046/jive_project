@@ -76,7 +76,7 @@ export function Home() {
     const section = document.getElementById("events")!;
     window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
   }, []);
-  useEffect(() => { document.title = "JIVE Experiences — Upcoming Events"; }, []);
+  useEffect(() => { document.title = "JIVE Experiences — Live Music Events & Parties in Bengaluru"; }, []);
   const categories = useMemo(() => [...new Set((events ?? []).map((e) => e.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [events]);
   const tags = useMemo(() => [...new Set((events ?? []).flatMap((e) => e.tags))].sort((a, b) => a.localeCompare(b)), [events]);
   const shown = useMemo(() => {

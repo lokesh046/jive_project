@@ -1,6 +1,7 @@
 import logging
 import time
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 import requests
 
@@ -62,6 +63,17 @@ def _template() -> str:
         raise HTTPException(503, "Page template unavailable")
     _cache[str(path)] = (mtime, text)
     return text
+
+
+@router.get("/sitemap.xml")
+def sitemap(db: Session = Depends(get_db)):
+    """The home page and every published event, so search engines find new events by themselves."""
+    site = settings.public_site_url.rstrip("/")
+    slugs = db.scalars(select(Event.slug).where(Event.status == EventStatus.published).order_by(Event.start_at))
+    urls = [f"{site}/"] + [f"{site}/events/{slug}" for slug in slugs]
+    body = "".join(f"<url><loc>{escape(u)}</loc></url>" for u in urls)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
+    return Response(xml, media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
 
 
 @router.get("/events/{slug}", response_class=HTMLResponse)

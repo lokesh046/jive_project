@@ -267,3 +267,10 @@ def test_live_site_down_uses_last_copy_then_503(client, monkeypatch):
     assert get(client, "midnight-techno").status_code == 503  # nothing cached yet
     share_routes._cache["https://app.example.com/"] = (0.0, SHELL)  # stale copy
     assert get(client, "midnight-techno").status_code == 200  # served stale rather than failing
+
+
+def test_sitemap_lists_the_home_page(client):
+    r = client.get("/share/sitemap.xml")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("application/xml")
+    assert "<loc>" in r.text and "/</loc>" in r.text
