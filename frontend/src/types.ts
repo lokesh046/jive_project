@@ -7,8 +7,10 @@ export interface Artist {
 }
 
 export type EventStatus = "draft" | "published";
+export type DisplayObject = "cd" | "vinyl" | "cassette" | "ticket" | "card";
 
 export interface EventItem {
+  display_object?: DisplayObject;
   slug: string;
   title: string;
   description: string;
@@ -37,6 +39,7 @@ export interface AdminEvent extends EventItem {
 }
 
 export interface EventInput {
+  display_object: DisplayObject;
   title: string;
   description: string;
   start_at: string;

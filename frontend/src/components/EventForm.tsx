@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
-import type { AdminEvent, EventInput } from "../types";
+import type { AdminEvent, EventInput, DisplayObject } from "../types";
 import { timezoneList, utcToZonedLocal, zonedToUtcIso } from "../lib/format";
 import { ImageUploader } from "./ImageUploader";
 import { VenueImagesEditor } from "./VenueImagesEditor";
@@ -22,6 +22,7 @@ export function EventForm({ initial, submitting, error, onSubmit }: Props) {
     local: initial ? utcToZonedLocal(initial.start_at, tz0) : "",
     timezone: tz0,
     image_url: initial?.image_url ?? "",
+    display_object: initial?.display_object ?? "cd",
     venue_name: initial?.venue_name ?? "",
     address: initial?.address ?? "",
     map_link: initial?.map_link ?? "",
@@ -52,6 +53,7 @@ export function EventForm({ initial, submitting, error, onSubmit }: Props) {
       image_url: f.image_url.trim(), venue_name: f.venue_name.trim(), address: f.address.trim(),
       map_link: f.map_link.trim(), ticket_url: f.ticket_url.trim(), status: f.status,
       category: f.category.trim(),
+      display_object: f.display_object,
       tags: tagsText.split(",").map((t) => t.trim().replace(/^#+/, "").trim()).filter(Boolean),
       artists: fromDrafts(artists),
       venue_about: venueAbout.trim(),
@@ -102,6 +104,16 @@ export function EventForm({ initial, submitting, error, onSubmit }: Props) {
         </div>
 
         <aside className="ef-side">
+          <label>Showcase object
+            <select value={f.display_object} onChange={(e) => set("display_object", e.target.value as DisplayObject)}>
+              <option value="cd">CD — full artwork</option>
+              <option value="vinyl">Vinyl record — artwork label</option>
+              <option value="cassette">Cassette tape</option>
+              <option value="ticket">Event ticket</option>
+              <option value="card">Poster card — whole poster</option>
+            </select>
+            <small className="hint">Choose how this event appears in “What's next”. Your event image becomes its artwork.</small>
+          </label>
           <div className="field"><span className="label">Event image</span>
             <ImageUploader value={f.image_url} onChange={(v) => set("image_url", v)} />
           </div>

@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { api, type EventWhen } from "../api/client";
 import type { EventItem } from "../types";
-import { EventShowcase } from "../components/EventShowcase";
 import { HeroSphere } from "../components/HeroSphere";
 import { NextEventPortal } from "../components/NextEventPortal";
 import { Loader } from "../components/Loader";
+
+const EventWheel = lazy(() => import("../components/EventWheel").then((m) => ({ default: m.EventWheel })));
 
 function Hero() {
   return (
@@ -23,9 +24,12 @@ function Hero() {
 
 type Filter = { kind: "category" | "tag"; value: string } | null;
 
+// The last list seen for each view, so coming back from an event page lays the programme out at once.
+const seen: Partial<Record<EventWhen, EventItem[]>> = {};
+
 export function Home() {
   const [params, setParams] = useSearchParams();
-  const [events, setEvents] = useState<EventItem[] | null>(null);
+  const [events, setEvents] = useState<EventItem[] | null>(() => seen[params.get("when") === "past" ? "past" : "upcoming"] ?? null);
   const [error, setError] = useState("");
   // The address carries the choices (/?when=past&tag=techno), so a filtered view can be shared or linked to.
   const when: EventWhen = params.get("when") === "past" ? "past" : "upcoming";
@@ -45,20 +49,34 @@ export function Home() {
 
   useEffect(() => {
     let active = true;
-    setEvents(null);
+    setEvents(seen[when] ?? null);
     setError("");
     api.listEvents(when)
-      .then((items) => { if (active) setEvents(items); })
+      .then((items) => {
+        if (!active) return;
+        // An unchanged list keeps the same array, so the wheel isn't rebuilt under the visitor.
+        const same = JSON.stringify(items) === JSON.stringify(seen[when]);
+        seen[when] = items;
+        if (!same) setEvents(items);
+      })
       .catch((e: Error) => { if (active) setError(e.message); });
     return () => { active = false; };
   }, [when, reload]);
-  useEffect(() => { document.title = "JIVE Experiences — Upcoming Events"; }, []);
   // On the home page the hero runs full screen and the header floats over it (see .home-hero in the stylesheet).
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.body.classList.add("home-hero");
     return () => document.body.classList.remove("home-hero");
   }, []);
 
+  // Arriving on /#events (the "All experiences" link) starts at the programme, not the hero. A saved
+  // position from the programme is restored by the wheel instead.
+  const { hash, state } = useLocation();
+  useLayoutEffect(() => {
+    if (hash !== "#events" || (state as { restoreProgramme?: unknown } | null)?.restoreProgramme) return;
+    const section = document.getElementById("events")!;
+    window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+  }, []);
+  useEffect(() => { document.title = "JIVE Experiences — Upcoming Events"; }, []);
   const categories = useMemo(() => [...new Set((events ?? []).map((e) => e.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [events]);
   const tags = useMemo(() => [...new Set((events ?? []).flatMap((e) => e.tags))].sort((a, b) => a.localeCompare(b)), [events]);
   const shown = useMemo(() => {
@@ -73,17 +91,35 @@ export function Home() {
       <NextEventPortal />
       <section className="section programme" id="events" aria-labelledby="programme-title">
         <div className="section-head">
-          <h2 id="programme-title">{showPast ? "Past experiences" : "What's next"}</h2>
+          <div className="programme-heading">
+            <h2 id="programme-title">{showPast ? "Past experiences" : "What's next"}</h2>
+          </div>
           <div className="event-filters" role="group" aria-label="Filter events">
             <button type="button" aria-pressed={!showPast} onClick={() => choose({ when: "upcoming" })}>Upcoming</button>
             <button type="button" aria-pressed={showPast} onClick={() => choose({ when: "past" })}>Past events</button>
           </div>
           {(categories.length > 0 || tags.length > 0) && (
+            <>
+            <div className="mobile-event-filter">
+              <label className="sr-only" htmlFor="mobile-programme-filter">Filter events by category or tag</label>
+              <select id="mobile-programme-filter" value={filter ? JSON.stringify([filter.kind, filter.value.toLowerCase()]) : ""} onChange={(e) => {
+                if (!e.target.value) { choose({ filter: null }); return; }
+                const [kind, value] = JSON.parse(e.target.value) as ["category" | "tag", string];
+                choose({ filter: { kind, value } });
+              }}>
+                <option value="">Filter</option>
+                {filter && !(filter.kind === "category" ? categories : tags).some((value) => value.toLowerCase() === filter.value.toLowerCase()) && <option value={JSON.stringify([filter.kind, filter.value.toLowerCase()])}>{filter.value}</option>}
+                {categories.length > 0 && <optgroup label="Categories">{categories.map((c) => <option key={c} value={JSON.stringify(["category", c.toLowerCase()])}>{c}</option>)}</optgroup>}
+                {tags.length > 0 && <optgroup label="Tags">{tags.map((t) => <option key={t} value={JSON.stringify(["tag", t.toLowerCase()])}>#{t}</option>)}</optgroup>}
+              </select>
+              {filter && <button type="button" aria-label="Clear event filter" onClick={() => choose({ filter: null })}>Clear ×</button>}
+            </div>
             <div className="chip-filters" role="group" aria-label="Filter by category or tag">
               <button type="button" aria-pressed={!filter} onClick={() => choose({ filter: null })}>All</button>
               {categories.map((c) => <button type="button" key={`c-${c}`} aria-pressed={filter?.kind === "category" && filter.value.toLowerCase() === c.toLowerCase()} onClick={() => choose({ filter: { kind: "category", value: c } })}>{c}</button>)}
               {tags.map((t) => <button type="button" key={`t-${t}`} className="is-tag" aria-pressed={filter?.kind === "tag" && filter.value.toLowerCase() === t.toLowerCase()} onClick={() => choose({ filter: { kind: "tag", value: t } })}>#{t}</button>)}
             </div>
+            </>
           )}
         </div>
         {error && <div className="state" role="alert"><p>We couldn't load the programme.</p><p className="hint">Please try again in a moment.</p><button className="btn btn-ghost" onClick={load}>Try again ↗</button></div>}
@@ -92,7 +128,7 @@ export function Home() {
           ? <div className="state empty-programme"><span className="eyebrow">The archive</span><h3>Nothing here yet.</h3><p>Events will be kept here once they have happened.</p></div>
           : <div className="state empty-programme"><span className="eyebrow">More to come</span><h3>The next night is taking shape.</h3><p>New dates will be announced here. Check back soon.</p></div>)}
         {events && events.length > 0 && shown && shown.length === 0 && <div className="state empty-programme"><span className="eyebrow">No match</span><h3>Nothing under “{filter?.value}”.</h3><p>Try another category, or see everything.</p><button className="btn btn-ghost" onClick={() => choose({ filter: null })}>Show all ↗</button></div>}
-        {shown && shown.length > 0 && <EventShowcase key={`${when}-${filter?.kind}-${filter?.value}-${reload}`} events={shown} />}
+        {shown && shown.length > 0 && <Suspense fallback={<Loader label="Loading events" />}><EventWheel key={`${when}-${filter?.kind}-${filter?.value}-${reload}`} events={shown} /></Suspense>}
       </section>
       <section className="section about-jive" id="about" aria-labelledby="about-title">
         <figure className="about-media"><img src="/brand/jive-banner.jpg" alt="JIVE Experiences" loading="lazy" width={1280} height={800} /></figure>

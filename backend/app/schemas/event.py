@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Annotated
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
@@ -73,6 +73,7 @@ class EventOut(BaseModel):
     start_at: datetime
     timezone: str
     image_url: str
+    display_object: Literal["cd", "vinyl", "cassette", "ticket", "card"] = "cd"
     venue_name: str
     address: str
     map_link: str
@@ -160,6 +161,7 @@ class _ListFields(BaseModel):
 
 
 class EventCreate(_EventFields, _ListFields):
+    display_object: Literal["cd", "vinyl", "cassette", "ticket", "card"] = "cd"
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(min_length=1, max_length=5000)
     start_at: datetime
@@ -187,6 +189,7 @@ class EventCreate(_EventFields, _ListFields):
 
 
 class EventUpdate(_EventFields, _ListFields):
+    display_object: Literal["cd", "vinyl", "cassette", "ticket", "card"] | None = None
     title: str | None = Field(default=None, min_length=1, max_length=200)
     description: str | None = Field(default=None, min_length=1, max_length=5000)
     start_at: datetime | None = None

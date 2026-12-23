@@ -5,6 +5,7 @@ import type { EventItem } from "../types";
 import { clampIndex, discPose, ease, releaseIndex, springStep } from "./motion";
 import { discSurfaces, discLabel } from "./surfaces";
 import { sizedUrl } from "../gallery/layout";
+import { addEventObject } from "./eventObjects";
 
 const mobileRendering = maxPixelRatio < 2;
 // Preserve artwork detail independently of the cheaper mobile lighting model.
@@ -79,6 +80,11 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
     const material = mobileRendering
       ? new THREE.MeshStandardMaterial({ map: fallback, roughness: .62, metalness: .03, envMapIntensity: .16 })
       : new THREE.MeshPhysicalMaterial({ map: fallback, roughness: .62, metalness: .03, clearcoat: .16, clearcoatRoughness: .2, envMapIntensity: .16 });
+    if (_event.display_object && _event.display_object !== "cd") {
+      addEventObject(spin, _event.display_object, material);
+      spin.traverse((object) => { object.userData.index = index; });
+      return { group, spin, material, loaded: false, rotation: 0, flip: 0 };
+    }
     const front = new THREE.Mesh(faceGeometry, material);
     front.position.z = .009;
     const reverse = new THREE.Mesh(faceGeometry, back);
@@ -108,7 +114,10 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
       loader.load(artworkUrl(events[index].image_url), (texture) => {
         if (disposed || Math.abs(index - selected) > 5) { texture.dispose(); disc.loaded = false; return; }
         let artwork: THREE.Texture = texture;
-        try { artwork = discLabel(texture.image as HTMLImageElement, index, labelSize); texture.dispose(); }
+        try {
+          artwork = discLabel(texture.image as HTMLImageElement, index, labelSize, events[index].display_object ?? "cd");
+          texture.dispose();
+        }
         catch {
           texture.colorSpace = THREE.SRGBColorSpace;
           const image = texture.image as HTMLImageElement;
@@ -349,6 +358,21 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
     host.removeEventListener("keydown", key); renderer.domElement.removeEventListener("webglcontextlost", lost);
     reduced.removeEventListener("change", wake);
     for (const geometry of [faceGeometry, hubGeometry, edgeGeometry, holeGeometry, outerRimGeometry, hubRimGeometry, holeRimGeometry]) geometry.dispose();
+    const objectGeometries = new Set<THREE.BufferGeometry>();
+    const objectMaterials = new Set<THREE.Material>();
+    discs.forEach((disc, index) => {
+      if (!events[index].display_object || events[index].display_object === "cd") return;
+      disc.spin.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          objectGeometries.add(object.geometry);
+          for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+            if (material !== disc.material) objectMaterials.add(material);
+          }
+        }
+      });
+    });
+    objectGeometries.forEach((geometry) => geometry.dispose());
+    objectMaterials.forEach((material) => material.dispose());
     for (const disc of discs) disc.material.dispose();
     for (const material of [edge, hub, back]) material.dispose();
     for (const texture of textures) texture.dispose();

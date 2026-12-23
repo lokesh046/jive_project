@@ -79,7 +79,7 @@ export function EventShowcase({ events }: { events: EventItem[] }) {
       <div className="cd-layout">
         <div className="cd-gallery">
           <div ref={host} className="cd-stage" tabIndex={fallback ? -1 : 0} role="group" aria-roledescription="3D event gallery" aria-label={`${event.title}, ${index + 1} of ${events.length}`} aria-describedby="cd-help" aria-keyshortcuts="ArrowLeft ArrowRight Home End Space Enter" hidden={fallback} />
-          {(!ready || fallback) && <div className="cd-fallback"><EventLink event={event} aria-label={`Open ${event.title}`}><span className="event-disc"><SafeImage key={event.image_url} src={sizedUrl(event.image_url, 1200, "q_auto:best")} alt={event.title} /></span></EventLink>{!fallback && <span className="hint">Preparing the collection…</span>}</div>}
+          {(!ready || fallback) && <div className="cd-fallback"><EventLink event={event} aria-label={`Open ${event.title}`}><span className={`event-disc event-object-${event.display_object ?? "cd"}`}><SafeImage key={event.image_url} src={sizedUrl(event.image_url, 1200, "q_auto:best")} alt={event.title} /></span></EventLink>{!fallback && <span className="hint">Preparing the collection…</span>}</div>}
           <div className="cd-gallery-controls"><button type="button" disabled={index === 0} onClick={() => select(index - 1)} aria-label="Previous event">←</button><button type="button" disabled={index === events.length - 1} onClick={() => select(index + 1)} aria-label="Next event">→</button></div>
         </div>
         <div className="cd-info">

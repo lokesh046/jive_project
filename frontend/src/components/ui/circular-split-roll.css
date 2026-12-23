@@ -1,0 +1,77 @@
+.csr-stage { display: none; position: relative; height: 100vh; overflow: clip; background: var(--bg); }
+.csr-side { position: absolute; top: 50%; width: 0; height: 0; }
+/* Each circle's centre sits off to the side, so only its inner arc is in view. */
+.csr-side-left { left: calc(30% - min(500px, 41.67vw)); }
+.csr-side-right { left: calc(70% + min(500px, 41.67vw)); }
+.csr-title, .csr-card { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
+.csr-title { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; width: clamp(280px, 30vw, 440px); }
+.csr-details { position: absolute; top: 100%; left: 0; right: 0; padding-top: 18px; visibility: hidden; }
+.csr-details .cd-actions { position: static; transform: none; justify-content: flex-start; margin-top: 24px; }
+.csr-title h3 { font-size: clamp(28px, 3.4vw, 58px); font-weight: 500; letter-spacing: -.05em; line-height: 1.05; text-wrap: balance; }
+.csr-title > span { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-2); }
+/* A tall, clear box; whatever shape the image has sits centred in it. */
+.csr-card { width: var(--csr-card, 330px); height: calc(var(--csr-card, 330px) * 1.5); }
+.csr-card a, .csr-list-image { display: flex; align-items: center; justify-content: center; }
+.csr-card a { width: 100%; height: 100%; }
+.csr-list { list-style: none; padding: 0 20px 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 48px 24px; max-width: 1100px; margin: 0 auto; }
+.csr-list-image { max-width: 420px; margin: 0 auto; padding: 0 8px; }
+.csr-list h3 { font: 400 1.7rem/1.1 Georgia, serif; margin: 18px 0 14px; overflow-wrap: anywhere; }
+.csr-list .cd-actions { position: static; transform: none; justify-content: flex-start; margin-top: 16px; }
+@media (min-width: 1026px) and (prefers-reduced-motion: no-preference) {
+  .csr-stage { display: block; }
+  .csr-list { display: none; }
+}
+/* The wheel runs edge to edge; the programme section insets its other children. */
+.programme > div.csr { margin-inline: 0; }
+@keyframes csr-rise {
+  from { opacity: .35; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes csr-art-enter {
+  from { opacity: .5; transform: translate3d(0, 22px, 0) scale(.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes csr-gold-sweep {
+  from { transform: translateX(-130%); opacity: 0; }
+  25% { opacity: .6; }
+  to { transform: translateX(130%); opacity: 0; }
+}
+@media (max-width: 1025px) and (prefers-reduced-motion: no-preference) {
+  .csr-list .csr-reveal { animation: csr-rise .65s cubic-bezier(.2,.75,.25,1) both; }
+  .csr-list .csr-list-image.csr-reveal { animation: csr-art-enter .85s cubic-bezier(.2,.75,.25,1) both; }
+  .csr-list h3.csr-reveal { animation-delay: .07s; }
+  .csr-list .cd-facts.csr-reveal { animation-delay: .12s; }
+  .csr-list .cd-actions.csr-reveal { animation-delay: .18s; }
+  .csr-list-image.csr-reveal .obj-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 25%, #ffe6ad30 48%, #fff8e842 50%, transparent 75%); animation: csr-gold-sweep 1.2s ease-out .2s both; }
+  .csr-controls-mobile button, .csr-list .cd-actions a { transition: transform .18s ease, background .2s ease; }
+  .csr-controls-mobile button:active:not(:disabled), .csr-list .cd-actions a:active { transform: scale(.97); }
+}
+.csr-controls { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 18px 20px; color: var(--gold-1); }
+.csr-controls button { min-height: 44px; padding: 10px 18px; border: 1px solid var(--gold-4); border-radius: 24px; background: #151510; color: inherit; cursor: pointer; font-size: .78rem; }
+.csr-controls button:hover:not(:disabled) { background: var(--gold-2); color: #000; }
+.csr-controls button:disabled { opacity: .35; cursor: default; }
+.csr-controls span { font-size: .75rem; white-space: nowrap; }
+.csr-controls-desktop { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 60; }
+.csr-controls-mobile { margin: 12px 0 24px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+.csr-mobile-meta { display: block; margin-bottom: 18px; color: var(--gold-2); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; }
+@media (min-width: 1026px) and (prefers-reduced-motion: no-preference) {
+  .csr-controls-mobile { display: none; }
+}
+@media (max-width: 1025px), (prefers-reduced-motion: reduce) {
+  .csr-list { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--gold-4) transparent; gap: 20px; padding: 0 20px 28px; scroll-padding-inline: 20px; }
+  .csr-list > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; padding: 16px 0 8px; border: 0; border-radius: 0; background: transparent; }
+  .csr-mobile-meta { display: none; }
+  .csr-mobile-meta::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .csr-list-image { max-width: 360px; padding: 0; }
+  .csr-list h3 { margin: 30px 0 24px; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
+  .csr-list .cd-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .csr-list .cd-facts > div { display: flex; flex-direction: column; align-items: flex-start; padding: 0; border: 0; gap: 6px; min-width: 0; }
+  .csr-list .cd-facts > div:last-child { grid-column: 1 / -1; }
+  .csr-list .cd-facts dt { color: var(--muted); font-size: .6rem; letter-spacing: .16em; }
+  .csr-list .cd-facts dd { font-size: .95rem; text-align: left; line-height: 1.5; }
+  .csr-list .cd-actions { display: flex; align-items: center; gap: 24px; margin-top: 28px; }
+  .csr-list .cd-actions .btn { flex: 1; min-height: 50px; }
+  .csr-list .obj { box-shadow: none; }
+  .csr-controls-mobile { margin-top: 0; gap: 12px; }
+  .csr-controls-mobile button { padding-inline: 14px; }
+}

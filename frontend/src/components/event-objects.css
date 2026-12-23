@@ -1,0 +1,45 @@
+/* The shapes an event can be shown in (chosen in the event form), used by the wheel and the phone list. */
+.obj { display: block; position: relative; flex: none; isolation: isolate; box-shadow: 0 0 70px -12px rgba(213, 190, 130, .38), 0 30px 60px -20px #000; }
+.obj-art { display: block; position: absolute; overflow: hidden; isolation: isolate; background: var(--panel); }
+.obj-art img, .obj-art .img-fallback { position: relative; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.08) contrast(1.04); }
+.obj::before, .obj::after { content: ""; position: absolute; pointer-events: none; z-index: 1; }
+
+/* CD: full-face artwork, rainbow-gold sheen, clear hub. */
+.obj-cd, .obj-vinyl { width: 100%; aspect-ratio: 1; border-radius: 50%; }
+.obj-cd .obj-art { inset: 0; border-radius: 50%; }
+.obj-cd::before { inset: 0; border-radius: 50%; border: 1.5px solid var(--gold-3); background: conic-gradient(from 35deg, #fff1c440, transparent 18%, #0004, #fff6cd40, transparent 70%, #fff1c440); }
+.obj-cd::after { inset: 40%; border-radius: 50%; background: radial-gradient(circle closest-side, #000 52%, #fff2c9 56%, #756240 68%, #e3cea0aa 80%, #15151288 96%, #fff7d399); }
+
+/* Vinyl: grooved black record with the artwork as its label. */
+.obj-vinyl { background: repeating-radial-gradient(circle, #101010 0 2px, #2c2c27 3px, #101010 4px); }
+.obj-vinyl .obj-art { inset: 20%; border-radius: 50%; box-shadow: 0 0 0 4px var(--gold-3); }
+.obj-vinyl::before { inset: 0; border-radius: 50%; border: 1px solid #4a4a42; background: conic-gradient(from 20deg, transparent 8%, #ffffff1f 14%, transparent 22%, transparent 58%, #ffffff1a 64%, transparent 72%); }
+.obj-vinyl::after { inset: 48%; border-radius: 50%; background: #000; box-shadow: 0 0 0 3px var(--gold-2); }
+
+/* Cassette: artwork on the shell, tape window with two reels below. */
+.obj-cassette { width: 100%; aspect-ratio: 1.56; border-radius: 16px; background: linear-gradient(160deg, #3a3b33, #141511); border: 1px solid var(--gold-4); }
+.obj-cassette .obj-art { inset: 4.5% 3.5% 31%; border-radius: 8px; }
+.obj-cassette .obj-art img { object-position: 50% 32%; }
+/* The tape window sits under the artwork, so the reels never cover it. */
+.obj-cassette::before { --reel: radial-gradient(circle closest-side, #000 34%, #d5be82 38% 62%, #000 66% 94%, transparent 97%); left: 24%; right: 24%; bottom: 12.5%; height: 16%; border-radius: 999px; border: 1.5px solid var(--gold-3); background: var(--reel) 3% 50% / 26% 92% no-repeat, var(--reel) 97% 50% / 26% 92% no-repeat, linear-gradient(#3d3122, #3d3122) center / 46% 34% no-repeat, #181916; }
+.obj-cassette::after { left: 24%; right: 24%; bottom: 0; height: 9%; background: radial-gradient(circle at 12% 55%, #d5be82 0 4px, transparent 5px), radial-gradient(circle at 88% 55%, #d5be82 0 4px, transparent 5px), #23241e; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+
+/* Ticket: gold card, whole poster, perforated barcode stub. */
+.obj-ticket { width: 90%; aspect-ratio: 1.25 / 1.95; border-radius: 14px; background: linear-gradient(145deg, var(--gold-1), var(--gold-3) 45%, var(--gold-2)); }
+.obj-ticket .obj-art { inset: 7px 7px 18%; border-radius: 8px; }
+.obj-ticket::before { left: 12%; right: 12%; bottom: 4%; height: 8%; background: repeating-linear-gradient(90deg, #15140f 0 2px, transparent 2px 5px, #15140f 5px 9px, transparent 9px 11px); }
+/* Notches at the tear line, with the dashes between them. */
+.obj-ticket::after { left: -11px; right: -11px; bottom: calc(16% - 11px); height: 22px; background: radial-gradient(circle at 11px 50%, var(--bg) 10px, transparent 11px), radial-gradient(circle at calc(100% - 11px) 50%, var(--bg) 10px, transparent 11px), repeating-linear-gradient(90deg, #302819 0 7px, transparent 7px 13px) center / calc(100% - 52px) 2px no-repeat; }
+
+/* Poster card: tall rounded card in a fine gold frame, with a light glass sheen. */
+.obj-card { width: 100%; aspect-ratio: 2 / 3; border-radius: 36px; background: linear-gradient(145deg, var(--gold-1), var(--gold-4) 30%, #2a2417 55%, var(--gold-3) 85%, var(--gold-1)); }
+.obj-card .obj-art { inset: 1.5px; border-radius: 34.5px; }
+.obj-card::after { inset: 1.5px; border-radius: 34.5px; background: linear-gradient(155deg, rgba(255, 244, 214, .2), transparent 34%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 0 34px rgba(0, 0, 0, .35); }
+
+/* Match the showcase shape at a size that leaves room for the event title. */
+.obj.film-object { width: min(340px, 36svh, 100%); margin: 0 auto 28px; view-transition-name: selected-disc; }
+.obj-card.film-object { width: min(320px, 32svh, 100%); }
+.obj-ticket.film-object { width: min(300px, 30svh, 100%); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(selected-disc) { animation: none; }
+}

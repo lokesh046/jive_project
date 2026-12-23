@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { DisplayObject } from "../types";
 
 /** Tangential reflection and fine concentric grooves on the reflective CD surface. */
 export function discSurfaces(size = 512) {
@@ -30,10 +31,20 @@ export function discSurfaces(size = 512) {
 }
 
 /** Print the uploaded artwork and restrained catalogue lettering onto a high-resolution disc label. */
-export function discLabel(image: HTMLImageElement, index: number, size = 2048) {
+export function discLabel(image: HTMLImageElement, index: number, size = 2048, kind: DisplayObject = "cd") {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
+  const aspect = kind === "cassette" ? 1.68 / .94 : kind === "ticket" ? 1.18 / 1.42 : 1;
+  canvas.width = Math.round(size * Math.min(1, aspect));
+  canvas.height = Math.round(size / Math.max(1, aspect));
   const ctx = canvas.getContext("2d")!;
+  if (kind === "cassette" || kind === "ticket") {
+    const scale = Math.max(canvas.width / image.width, canvas.height / image.height);
+    const w = image.width * scale, h = image.height * scale;
+    ctx.drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
   ctx.scale(size / 2048, size / 2048);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   const ratio = Math.max(2048 / image.width, 2048 / image.height);

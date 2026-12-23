@@ -5,7 +5,8 @@ import type { EventItem } from "../types";
 import { formatDate, formatTime, isPast } from "../lib/format";
 import { Loader } from "../components/Loader";
 import { SafeImage } from "../components/SafeImage";
-import { sizedUrl } from "../gallery/layout";
+import { EventArtwork } from "../components/EventArtwork";
+import { AllExperiencesLink } from "../components/AllExperiencesLink";
 import { EventLink } from "../components/EventLink";
 import { TicketLink } from "../components/TicketLink";
 import { AddToCalendar } from "../components/AddToCalendar";
@@ -78,8 +79,8 @@ function EventFilm({ event, next }: { event: EventItem; next: EventItem | null }
   return (
     <article className="event-film" ref={page}>
       <section className="film-intro" aria-labelledby="film-title">
-        <div className="film-navigation"><Link to="/">← All experiences</Link><span>JIVE / {past ? "ARCHIVE" : "LIVE"}</span><a href="#film-image">Discover ↓</a></div>
-        <div className="film-title-wrap"><div className="event-disc film-disc"><SafeImage src={sizedUrl(event.image_url, 1200, "q_auto:best")} alt="" /></div><p className="eyebrow">A JIVE experience</p><h1 ref={heading} tabIndex={-1} id="film-title">{event.title}</h1>{(event.category || event.tags.length > 0) && <ul className="film-tags" aria-label="Category and tags">{event.category && <li><Link className="is-category" to={`/?${past ? "when=past&" : ""}category=${encodeURIComponent(event.category)}#events`}>{event.category}</Link></li>}{event.tags.map((t) => <li key={t}><Link to={`/?${past ? "when=past&" : ""}tag=${encodeURIComponent(t)}#events`}>#{t}</Link></li>)}</ul>}</div>
+        <div className="film-navigation"><AllExperiencesLink>← All experiences</AllExperiencesLink><span>JIVE / {past ? "ARCHIVE" : "LIVE"}</span><a href="#film-image">Discover ↓</a></div>
+        <div className="film-title-wrap"><EventArtwork event={event} detail /><p className="eyebrow">A JIVE experience</p><h1 ref={heading} tabIndex={-1} id="film-title">{event.title}</h1>{(event.category || event.tags.length > 0) && <ul className="film-tags" aria-label="Category and tags">{event.category && <li><Link className="is-category" to={`/?${past ? "when=past&" : ""}category=${encodeURIComponent(event.category)}#events`}>{event.category}</Link></li>}{event.tags.map((t) => <li key={t}><Link to={`/?${past ? "when=past&" : ""}tag=${encodeURIComponent(t)}#events`}>#{t}</Link></li>)}</ul>}</div>
         <div className="film-credit"><span>Presented by</span><strong>JIVE Experiences</strong><span>At</span><strong>{event.venue_name}</strong></div>
         <dl className="film-details">
           <div><dt>Date</dt><dd>{formatDate(event.start_at, event.timezone)}</dd></div>
@@ -125,7 +126,7 @@ function EventFilm({ event, next }: { event: EventItem; next: EventItem | null }
       {next ? <section className="film-next" aria-label="Next experience">
         <div className="film-next-rules" aria-hidden="true"><span /><span /><span /><span /></div>
         <EventLink event={next} className="film-next-link"><span className="eyebrow">Next experience ↗</span><div className="film-next-poster"><SafeImage key={next.image_url} src={next.image_url} alt="" loading="lazy" /></div><h2>{next.title}</h2><span className="film-next-label">Discover the next experience <span aria-hidden="true">→</span></span></EventLink>
-      </section> : <div className="film-return"><Link className="film-action" to="/">Explore all experiences ↗</Link></div>}
+      </section> : <div className="film-return"><AllExperiencesLink className="film-action">Explore all experiences ↗</AllExperiencesLink></div>}
     </article>
   );
 }

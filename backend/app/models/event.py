@@ -26,6 +26,7 @@ class Event(Base):
     start_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     timezone: Mapped[str] = mapped_column(String(64), default="Asia/Kolkata")
     image_url: Mapped[str] = mapped_column(String(1000))
+    display_object: Mapped[str] = mapped_column(String(20), default="cd", server_default="cd")
     venue_name: Mapped[str] = mapped_column(String(200))
     address: Mapped[str] = mapped_column(String(500), default="")
     map_link: Mapped[str] = mapped_column(String(1000), default="")
