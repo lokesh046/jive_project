@@ -30,10 +30,11 @@ export function discSurfaces(size = 512) {
 }
 
 /** Print the uploaded artwork and restrained catalogue lettering onto a high-resolution disc label. */
-export function discLabel(image: HTMLImageElement, index: number) {
+export function discLabel(image: HTMLImageElement, index: number, size = 2048) {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 2048;
+  canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(size / 2048, size / 2048);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   const ratio = Math.max(2048 / image.width, 2048 / image.height);
   const w = image.width * ratio, h = image.height * ratio;

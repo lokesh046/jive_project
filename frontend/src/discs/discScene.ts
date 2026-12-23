@@ -1,15 +1,20 @@
-import { isLowEnd } from "../lib/device";
+import { isLowEnd, maxPixelRatio } from "../lib/device";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { EventItem } from "../types";
 import { clampIndex, discPose, ease, releaseIndex, springStep } from "./motion";
 import { discSurfaces, discLabel } from "./surfaces";
+import { sizedUrl } from "../gallery/layout";
+
+const mobileRendering = maxPixelRatio < 2;
+const labelSize = isLowEnd ? 512 : mobileRendering ? 1024 : 2048;
 
 export interface DiscControls { select: (index: number) => void; scrub: (position: number) => void; flip: () => void; open: () => void; destroy: () => void }
 interface Options { events: EventItem[]; initial: number; onSelect: (index: number) => void; onOpen: (index: number) => void; onFailure: () => void }
 
 /** Ask Cloudinary for a large, high-quality rendition so the label stays sharp on big discs. */
 function artworkUrl(url: string) {
+  if (mobileRendering) return sizedUrl(url, labelSize, "q_auto:good");
   return url.includes("res.cloudinary.com") && url.includes("/image/upload/") && !url.includes("w_2048")
     ? url.replace("/image/upload/", "/image/upload/c_limit,w_2560,q_auto:best,e_sharpen:40/")
     : url;
@@ -19,7 +24,7 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
   const { events, initial, onSelect, onOpen, onFailure } = options;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const renderer = new THREE.WebGLRenderer({ antialias: !isLowEnd, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, isLowEnd ? 1 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps artwork colours true instead of washing them out
@@ -41,17 +46,20 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
   rimLight.position.set(-4, 1, -2); scene.add(rimLight);
   const row = new THREE.Group();
   scene.add(row);
-  const faceGeometry = new THREE.RingGeometry(.23, 1, 256);
+  const segments = mobileRendering ? 64 : 256;
+  const faceGeometry = new THREE.RingGeometry(.23, 1, segments);
   const hubGeometry = new THREE.RingGeometry(.125, .23, 128);
-  const edgeGeometry = new THREE.CylinderGeometry(1, 1, .016, 256, 1, true);
+  const edgeGeometry = new THREE.CylinderGeometry(1, 1, .016, segments, 1, true);
   const holeGeometry = new THREE.CylinderGeometry(.125, .125, .016, 96, 1, true);
-  const outerRimGeometry = new THREE.TorusGeometry(.998, .003, 8, 256);
+  const outerRimGeometry = new THREE.TorusGeometry(.998, .003, 8, segments);
   const hubRimGeometry = new THREE.TorusGeometry(.23, .002, 8, 128);
   const holeRimGeometry = new THREE.TorusGeometry(.129, .003, 8, 96);
-  const surfaces = discSurfaces();
+  const surfaces = discSurfaces(mobileRendering ? 128 : 512);
   const edge = new THREE.MeshStandardMaterial({ color: 0xd6d2c3, metalness: .95, roughness: .16, side: THREE.DoubleSide });
-  const hub = new THREE.MeshPhysicalMaterial({ color: 0xe6e0d4, metalness: .12, roughness: .12, transmission: .8, thickness: .025, ior: 1.48, side: THREE.DoubleSide });
-  const back = new THREE.MeshPhysicalMaterial({ color: 0xe3e4ea, metalness: 1, roughness: .28, roughnessMap: surfaces.grooves, bumpMap: surfaces.grooves, bumpScale: .0008, anisotropy: .85, anisotropyMap: surfaces.tangents, clearcoat: .65, iridescence: 1, iridescenceIOR: 1.65, iridescenceThicknessRange: [140, 600], iridescenceThicknessMap: surfaces.film });
+  const hub = new THREE.MeshPhysicalMaterial({ color: 0xe6e0d4, metalness: .12, roughness: .12, transmission: maxPixelRatio < 2 ? 0 : .8, thickness: .025, ior: 1.48, side: THREE.DoubleSide });
+  const back = mobileRendering
+    ? new THREE.MeshStandardMaterial({ color: 0xe3e4ea, metalness: .85, roughness: .28, roughnessMap: surfaces.grooves })
+    : new THREE.MeshPhysicalMaterial({ color: 0xe3e4ea, metalness: 1, roughness: .28, roughnessMap: surfaces.grooves, bumpMap: surfaces.grooves, bumpScale: .0008, anisotropy: .85, anisotropyMap: surfaces.tangents, clearcoat: .65, iridescence: 1, iridescenceIOR: 1.65, iridescenceThicknessRange: [140, 600], iridescenceThicknessMap: surfaces.film });
   const fallbackCanvas = document.createElement("canvas");
   fallbackCanvas.width = fallbackCanvas.height = 512;
   const ctx = fallbackCanvas.getContext("2d")!;
@@ -67,7 +75,9 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
     const group = new THREE.Group();
     const spin = new THREE.Group();
     group.add(spin); row.add(group);
-    const material = new THREE.MeshPhysicalMaterial({ map: fallback, roughness: .62, metalness: .03, clearcoat: .16, clearcoatRoughness: .2, envMapIntensity: .16 });
+    const material = mobileRendering
+      ? new THREE.MeshStandardMaterial({ map: fallback, roughness: .62, metalness: .03, envMapIntensity: .16 })
+      : new THREE.MeshPhysicalMaterial({ map: fallback, roughness: .62, metalness: .03, clearcoat: .16, clearcoatRoughness: .2, envMapIntensity: .16 });
     const front = new THREE.Mesh(faceGeometry, material);
     front.position.z = .009;
     const reverse = new THREE.Mesh(faceGeometry, back);
@@ -97,7 +107,7 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
       loader.load(artworkUrl(events[index].image_url), (texture) => {
         if (disposed || Math.abs(index - selected) > 5) { texture.dispose(); disc.loaded = false; return; }
         let artwork: THREE.Texture = texture;
-        try { artwork = discLabel(texture.image as HTMLImageElement, index); texture.dispose(); }
+        try { artwork = discLabel(texture.image as HTMLImageElement, index, labelSize); texture.dispose(); }
         catch {
           texture.colorSpace = THREE.SRGBColorSpace;
           const image = texture.image as HTMLImageElement;
@@ -105,7 +115,7 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
           if (ratio > 1) { texture.repeat.x = 1 / ratio; texture.offset.x = (1 - texture.repeat.x) / 2; }
           else { texture.repeat.y = ratio; texture.offset.y = (1 - ratio) / 2; }
         }
-        artwork.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+        artwork.anisotropy = Math.min(mobileRendering ? 2 : 16, renderer.capabilities.getMaxAnisotropy());
         textures.add(artwork); disc.material.map = artwork; disc.material.needsUpdate = true; wake();
       }, undefined, () => { /* Keep the JIVE label if remote artwork cannot be loaded. */ });
     });
@@ -125,7 +135,10 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
 
   function resize() {
     const rect = host.getBoundingClientRect();
-    width = Math.max(1, rect.width); height = Math.max(1, rect.height);
+    const nextWidth = Math.max(1, Math.round(rect.width));
+    const nextHeight = Math.max(1, Math.round(rect.height));
+    if (width === nextWidth && height === nextHeight) return;
+    width = nextWidth; height = nextHeight;
     compact = width < 580;
     renderer.setSize(width, height);
     camera.aspect = width / height;
@@ -153,7 +166,8 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
       dragTurnX = ease(dragTurnX, 0, dt, 7);
       dragTurnY = ease(dragTurnY, 0, dt, 7);
     }
-    const next = clampIndex(Math.round(position), events.length);
+    // A small deadband avoids alternating labels at the midpoint of two discs.
+    const next = Math.abs(position - selected) > .56 ? clampIndex(Math.round(position), events.length) : selected;
     if (next !== selected) { selected = next; onSelect(next); loadNearby(); }
     if (hovered >= 0 && !dragging && Math.abs(position - before) > .0004) hovered = -1; // discs are moving: no hover ring
     row.position.y = compact ? 0 : .08; // lift the ribbon so the info bar stays clear

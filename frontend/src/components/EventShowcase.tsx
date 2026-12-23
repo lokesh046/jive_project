@@ -40,20 +40,19 @@ export function EventShowcase({ events }: { events: EventItem[] }) {
     return () => { cancelled = true; controller?.destroy(); controls.current = null; };
   }, [events]);
 
-  // Page scroll drives the discs continuously: they move as soon as you scroll, and settle on the
-  // nearest event when you stop.
+  // Keep one continuous scroll target; snapping on a timer fights slow scrolling.
   useEffect(() => {
     const el = track.current;
     if (!el || events.length < 2) return;
     let frame = 0;
-    let idle: ReturnType<typeof setTimeout> | undefined;
     let current = -1;
     const update = () => {
       frame = 0;
       const rect = el.getBoundingClientRect();
       // Short holds at both ends: the first and last discs stay put for a moment instead of the page rushing on.
-      const head = window.innerHeight * .6, tail = window.innerHeight * .6;
-      const span = Math.max(1, rect.height - window.innerHeight - head - tail);
+      const viewport = el.firstElementChild?.clientHeight || window.innerHeight;
+      const head = viewport * .6, tail = viewport * .6;
+      const span = Math.max(1, rect.height - viewport - head - tail);
       const progress = Math.min(1, Math.max(0, (-rect.top - head) / span));
       const value = progress * (events.length - 1);
       if (controls.current) controls.current.scrub(value);
@@ -61,15 +60,11 @@ export function EventShowcase({ events }: { events: EventItem[] }) {
         const next = Math.round(value);
         if (next !== current) { current = next; setIndex(next); lastSelectedSlug = events[next].slug; }
       }
-      clearTimeout(idle);
-      idle = setTimeout(() => {
-        if (progress > 0 && progress < 1) controls.current?.select(Math.round(value));
-      }, 380);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame); clearTimeout(idle); };
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame); };
   }, [events]);
 
   const select = (next: number) => {
@@ -87,7 +82,7 @@ export function EventShowcase({ events }: { events: EventItem[] }) {
           {(!ready || fallback) && <div className="cd-fallback"><EventLink event={event} aria-label={`Open ${event.title}`}><span className="event-disc"><SafeImage key={event.image_url} src={sizedUrl(event.image_url, 1200, "q_auto:best")} alt={event.title} /></span></EventLink>{!fallback && <span className="hint">Preparing the collection…</span>}</div>}
           <div className="cd-gallery-controls"><button type="button" disabled={index === 0} onClick={() => select(index - 1)} aria-label="Previous event">←</button><button type="button" disabled={index === events.length - 1} onClick={() => select(index + 1)} aria-label="Next event">→</button></div>
         </div>
-        <div className="cd-info" key={event.slug}>
+        <div className="cd-info">
           <div className="cd-meta">
             <p className="eyebrow">EVENT {String(index + 1).padStart(2, "0")}</p>
             <h3><EventLink event={event}>{event.title}</EventLink></h3>

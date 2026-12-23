@@ -13,7 +13,7 @@ function Hero() {
       <HeroSphere />
       <div className="brand-stage">
         <h1 id="hero-title" className="sculpted-logo sculpted-logo-image">
-          <img src="/brand/jive-gold-3d.png" alt="JIVE Experiences" width={2078} height={757} fetchPriority="high" />
+          <img src="/brand/jive-gold-3d-1600.webp" srcSet="/brand/jive-gold-3d-800.webp 800w, /brand/jive-gold-3d-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1040px" alt="JIVE Experiences" width={1600} height={583} fetchPriority="high" decoding="async" />
         </h1>
       </div>
       <div className="hero-bottom"><a href="#events" className="text-link">Discover the events <span aria-hidden="true">↓</span></a></div>
