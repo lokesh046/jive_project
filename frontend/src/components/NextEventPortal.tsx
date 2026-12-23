@@ -26,7 +26,7 @@ export function NextEventPortal() {
   // The section is on the page from the first paint (with the banner), so nothing below it jumps when the event arrives.
   const image = event ? { src: sizedUrl(event.image_url, isLowEnd || innerWidth < 700 ? 1000 : 1800, "q_auto:good"), alt: event.title } : BANNER;
   return (
-    <PortalReveal word="Discover" image={image} length={2.2}>
+    <PortalReveal word="Discover" image={image} length={1.65}>
       {event ? (
         <div className="portal-copy">
           <p className="eyebrow">Next event</p>

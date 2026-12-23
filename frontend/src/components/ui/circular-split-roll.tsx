@@ -56,8 +56,10 @@ export default function CircularSplitRoll({ items, restore, radius = 500, cardSi
       if (!media.matches) return;
       observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-          if (entry.intersectionRatio >= .12) entry.target.classList.add("csr-reveal");
-          else if (!entry.isIntersecting) entry.target.classList.remove("csr-reveal");
+          if (entry.intersectionRatio >= .12) {
+            entry.target.classList.add("csr-reveal");
+            observer?.unobserve(entry.target);
+          }
         });
       }, { threshold: [0, .12] });
       nodes.forEach((node) => observer!.observe(node));

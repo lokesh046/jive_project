@@ -94,7 +94,7 @@ const FILL = 0.9;
 export function HeroSphere() {
   const layer = useRef<HTMLDivElement>(null);
   const tileEls = useRef<(HTMLDivElement | null)[]>([]);
-  const [images, setImages] = useState<string[] | null>(null);
+  const [images, setImages] = useState<string[]>(DEFAULT_HERO_IMAGES);
   const [lay, setLay] = useState<Layout | null>(null);
   const [focus, setFocus] = useState(-1);
   const focusNow = useRef(-1);
@@ -125,7 +125,7 @@ export function HeroSphere() {
             x1: Math.max(...boxes.map((b) => b.right)) - cx + mg, y1: Math.max(...boxes.map((b) => b.bottom)) - cy + mg,
           }
         : { x0: -r.width / 4, y0: -r.height / 8, x1: r.width / 4, y1: r.height / 8 };
-      setLay(layout(r.width, r.height, safe, isLowEnd ? 7 : ROWS, FOV, FILL, images.length));
+      setLay(layout(r.width, r.height, safe, isLowEnd ? 7 : r.width < 768 ? 8 : ROWS, FOV, FILL, images.length));
     };
     run();
     const ro = new ResizeObserver(run);

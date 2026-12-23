@@ -13,6 +13,7 @@ import { AddToCalendar } from "../components/AddToCalendar";
 import { ShareMenu } from "../components/ShareMenu";
 import { GallerySection } from "../gallery/GallerySection";
 import type { GalleryItem } from "../gallery/types";
+import { sizedUrl } from "../gallery/layout";
 import { VenueSection } from "../venue/VenueSection";
 
 function EventFilm({ event, next }: { event: EventItem; next: EventItem | null }) {
@@ -97,7 +98,7 @@ function EventFilm({ event, next }: { event: EventItem; next: EventItem | null }
       </section>
       <div ref={artwork} className="film-reveal">
         <section id="film-image" className="film-image" aria-label={`${event.title} artwork`}>
-          <div className="film-image-media"><SafeImage key={event.image_url} src={event.image_url} alt={event.title} fetchPriority="high" /></div>
+          <div className="film-image-media"><SafeImage key={event.image_url} src={sizedUrl(event.image_url, 1600, "q_auto:good")} alt={event.title} loading="lazy" decoding="async" /></div>
           <div className="film-image-shade" />
           <div className="film-image-content">
             <p className="film-image-eyebrow">JIVE EXPERIENCES / {past ? "THE ARCHIVE" : "BE PART OF IT"}</p>
@@ -109,7 +110,21 @@ function EventFilm({ event, next }: { event: EventItem; next: EventItem | null }
         </section>
       </div>
       <section className="film-story" id="film-story" aria-labelledby="film-story-title">
-        <div className="film-story-copy" data-event-reveal><h2 id="film-story-title" className="eyebrow">The experience</h2><p>{event.description}</p></div>
+        <div className="film-story-copy" data-event-reveal>
+          <h2 id="film-story-title" className="eyebrow">The experience</h2>
+          <div className="film-story-description">
+            {event.description.replace(/\\\s*\n/g, "\n").split(/\n\s*\n/).filter((text) => text.trim()).map((text, index) => {
+              const category = text.trim().match(/^([A-Z][A-Z ]+)(\s*\([^)]*\))?:\s*([\s\S]+)$/);
+              return category ? (
+                <section className="film-ticket-category" key={index}>
+                  <h3>{category[1].trim()}</h3>
+                  {category[2] && <p className="film-ticket-note">{category[2].trim().slice(1, -1)}</p>}
+                  <p>{category[3]}</p>
+                </section>
+              ) : <p className="film-story-paragraph" key={index}>{text.trim()}</p>;
+            })}
+          </div>
+        </div>
         <aside className="film-story-aside" data-event-reveal><p className="eyebrow">Be part of the room</p><p>{where}</p>{(event.map_link || !past) && <div className="film-story-links">{event.map_link && <a className="text-link" href={event.map_link} target="_blank" rel="noopener noreferrer">Get directions ↗</a>}{!past && <TicketLink className="text-link" event={event}>Book your place ↗</TicketLink>}</div>}</aside>
       </section>
       <GallerySection id="film-lineup-title" title={artistItems.length === 1 ? "Artist performing tonight" : "Artists performing tonight"} items={artistItems} />

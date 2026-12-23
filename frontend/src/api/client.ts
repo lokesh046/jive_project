@@ -41,6 +41,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export type EventWhen = "upcoming" | "past" | "all";
 
+// Share simultaneous reads from the home programme and the next-event portal.
+const pendingEvents = new Map<EventWhen, Promise<EventItem[]>>();
+function listEvents(when: EventWhen = "upcoming") {
+  const pending = pendingEvents.get(when);
+  if (pending) return pending;
+  const result = request<EventItem[]>(`/events?when=${when}`).finally(() => pendingEvents.delete(when));
+  pendingEvents.set(when, result);
+  return result;
+}
+
 /** Tell the server a visitor pressed "Get tickets". Fire-and-forget: it must never slow down or break the
  *  link, and it counts once per visitor session for each event so repeat clicks don't inflate the number. */
 export function trackTicketClick(slug: string): void {
@@ -53,7 +63,7 @@ export function trackTicketClick(slug: string): void {
 }
 
 export const api = {
-  listEvents: (when: EventWhen = "upcoming") => request<EventItem[]>(`/events?when=${when}`),
+  listEvents,
   getEvent: (slug: string) => request<EventItem>(`/events/${encodeURIComponent(slug)}`),
 
   heroImages: () => request<{ images: string[] }>("/site/hero-images"),

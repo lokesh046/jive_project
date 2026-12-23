@@ -252,7 +252,7 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
       then = now;
       const b = el.getBoundingClientRect();
       const target = clamp(-b.top / Math.max(1, b.height - window.innerHeight), 0, 1);
-      p = reduced || Math.abs(target - p) > 0.5 ? target : p + (target - p) * (1 - Math.exp(-dt * 7));
+      p = reduced || Math.abs(target - p) > 0.5 ? target : p + (target - p) * (1 - Math.exp(-dt * 9));
       if (Math.abs(target - p) < 0.0002) p = target;
       k = clamp(p / 0.86, 0, 1);
       draw(k);
