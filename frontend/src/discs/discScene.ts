@@ -7,14 +7,15 @@ import { discSurfaces, discLabel } from "./surfaces";
 import { sizedUrl } from "../gallery/layout";
 
 const mobileRendering = maxPixelRatio < 2;
-const labelSize = isLowEnd ? 512 : mobileRendering ? 1024 : 2048;
+// Preserve artwork detail independently of the cheaper mobile lighting model.
+const labelSize = isLowEnd ? 1024 : 2048;
 
 export interface DiscControls { select: (index: number) => void; scrub: (position: number) => void; flip: () => void; open: () => void; destroy: () => void }
 interface Options { events: EventItem[]; initial: number; onSelect: (index: number) => void; onOpen: (index: number) => void; onFailure: () => void }
 
 /** Ask Cloudinary for a large, high-quality rendition so the label stays sharp on big discs. */
 function artworkUrl(url: string) {
-  if (mobileRendering) return sizedUrl(url, labelSize, "q_auto:good");
+  if (mobileRendering) return sizedUrl(url, labelSize, "q_auto:best");
   return url.includes("res.cloudinary.com") && url.includes("/image/upload/") && !url.includes("w_2048")
     ? url.replace("/image/upload/", "/image/upload/c_limit,w_2560,q_auto:best,e_sharpen:40/")
     : url;
@@ -23,8 +24,8 @@ function artworkUrl(url: string) {
 export function createDiscScene(host: HTMLElement, options: Options): DiscControls {
   const { events, initial, onSelect, onOpen, onFailure } = options;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const renderer = new THREE.WebGLRenderer({ antialias: !isLowEnd, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, maxPixelRatio));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isLowEnd ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps artwork colours true instead of washing them out
@@ -46,7 +47,7 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
   rimLight.position.set(-4, 1, -2); scene.add(rimLight);
   const row = new THREE.Group();
   scene.add(row);
-  const segments = mobileRendering ? 64 : 256;
+  const segments = mobileRendering ? 128 : 256;
   const faceGeometry = new THREE.RingGeometry(.23, 1, segments);
   const hubGeometry = new THREE.RingGeometry(.125, .23, 128);
   const edgeGeometry = new THREE.CylinderGeometry(1, 1, .016, segments, 1, true);
@@ -115,7 +116,7 @@ export function createDiscScene(host: HTMLElement, options: Options): DiscContro
           if (ratio > 1) { texture.repeat.x = 1 / ratio; texture.offset.x = (1 - texture.repeat.x) / 2; }
           else { texture.repeat.y = ratio; texture.offset.y = (1 - ratio) / 2; }
         }
-        artwork.anisotropy = Math.min(mobileRendering ? 2 : 16, renderer.capabilities.getMaxAnisotropy());
+        artwork.anisotropy = Math.min(mobileRendering ? 4 : 16, renderer.capabilities.getMaxAnisotropy());
         textures.add(artwork); disc.material.map = artwork; disc.material.needsUpdate = true; wake();
       }, undefined, () => { /* Keep the JIVE label if remote artwork cannot be loaded. */ });
     });
