@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "www.jivexp.com" }], "destination": "https://jivexp.com/", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.jivexp.com" }], "destination": "https://jivexp.com/:path*", "permanent": true }
   ],
   "rewrites": [
