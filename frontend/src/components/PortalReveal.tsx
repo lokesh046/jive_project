@@ -25,23 +25,13 @@ type Props = {
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-/** Turns any CSS colour, including a variable such as var(--bg), into an rgb() the canvas can paint. */
+/**
+ * A colour the canvas can paint, from any CSS colour or a variable such as var(--bg). The variable is read
+ * directly: asking a probe element for its computed colour gives black in Safari while the page is starting.
+ */
 function resolveColour(value: string, within: HTMLElement, fallback: string) {
-  const probe = document.createElement("span");
-  probe.style.cssText = "position:absolute;width:0;height:0;visibility:hidden";
-  probe.style.color = fallback;
-  probe.style.color = value;
-  within.appendChild(probe);
-  const css = getComputedStyle(probe).color;
-  probe.remove();
-  const c = document.createElement("canvas");
-  c.width = c.height = 1;
-  const g = c.getContext("2d", { willReadFrequently: true })!;
-  g.fillStyle = fallback;
-  g.fillStyle = css;
-  g.fillRect(0, 0, 1, 1);
-  const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
-  return `rgb(${r}, ${gr}, ${b})`;
+  const name = value.match(/^var\((--[\w-]+)\)$/)?.[1];
+  return (name ? getComputedStyle(within).getPropertyValue(name).trim() : value) || fallback;
 }
 
 type Mark = { font: string; size: number; x: number; y: number; cx: number; cy: number; hx: number; hy: number; ax: number; ay: number };
