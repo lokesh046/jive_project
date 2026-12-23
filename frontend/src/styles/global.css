@@ -342,9 +342,11 @@ td small { color: var(--muted); }
 .film-ticket-category h3 { margin-bottom: 12px; color: var(--gold-2); font: 600 1rem/1.4 "Montserrat", Arial, sans-serif; letter-spacing: .06em; }
 .film-ticket-category p { white-space: pre-line; }
 .film-ticket-category .film-ticket-note { margin-bottom: 16px; font-size: .875rem; color: var(--muted); }
-.film-story-aside { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 28px; border-top: 1px solid var(--line); }
+.film-contact { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.film-contact > p { flex-basis: 100%; }
+.film-story-aside { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding-top: 28px; border-top: 1px solid var(--line); }
 .film-story-aside > p:not(.eyebrow) { font-size: .88rem; color: var(--muted); }
-.film-story-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 36px; }
+.film-story-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 36px; }
 .film-story-links .text-link { white-space: nowrap; }
 .film-next { position: relative; isolation: isolate; min-height: 80svh; display: grid; place-items: center; overflow: hidden; }
 .film-next-rules { position: absolute; inset: 0 clamp(20px, 4vw, 72px); display: flex; flex-direction: column; justify-content: space-evenly; z-index: -1; }
@@ -686,7 +688,9 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ---- portal: the wordmark you scroll into ---- */
 .portal { position: relative; }
 .portal-stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.portal-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; background: #000; opacity: 0; transition: opacity .7s; will-change: transform; }
+.portal-photo { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; opacity: 0; transition: opacity .7s; will-change: transform; }
+.portal-photo-backdrop { position: absolute; inset: -24px; width: calc(100% + 48px); max-width: none; height: calc(100% + 48px); object-fit: cover; filter: blur(18px) brightness(.55); }
+.portal-photo-artwork { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .portal-canvas { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--film-display); animation: portal-in 1.3s cubic-bezier(.22, 1, .36, 1) .1s backwards; }
 @keyframes portal-in { from { transform: translateY(3%); } }
 .portal-hint { position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%); margin: 0; font-size: .68rem; letter-spacing: .24em; text-transform: uppercase; color: var(--gold-2); pointer-events: none; }

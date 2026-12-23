@@ -110,7 +110,7 @@ function findCounter(ch: string, family: string, weight: number) {
 export function PortalReveal({ word, letter, image, children, length = 2.5, ground = "var(--bg)", ink = "var(--gold-2)", weight = 400, className = "" }: Props) {
   const host = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const photo = useRef<HTMLImageElement>(null);
+  const photo = useRef<HTMLDivElement>(null);
   const hint = useRef<HTMLParagraphElement>(null);
   const [arrived, setArrived] = useState(false);
   const pick = letter ?? Math.max(0, [...word].findIndex((ch) => "oO0".includes(ch)));
@@ -286,7 +286,10 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
   return (
     <section ref={host} className={`portal ${className}`} style={{ height: `${(length + 1) * 100}svh`, background: ground }} aria-labelledby="portal-word">
       <div className="portal-stick">
-        <img ref={photo} src={image.src} alt={image.alt} className="portal-photo" />
+        <div ref={photo} className="portal-photo">
+          <img src={image.src} alt="" aria-hidden="true" className="portal-photo-backdrop" decoding="async" />
+          <img src={image.src} alt={image.alt} className="portal-photo-artwork" decoding="async" />
+        </div>
         <canvas ref={canvas} aria-hidden="true" className="portal-canvas" />
         <h2 id="portal-word" className="sr-only">{word}</h2>
         <p ref={hint} aria-hidden="true" className="portal-hint">Scroll</p>

@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -20,6 +21,21 @@ def _optional_http_url(v: str) -> str:
 
 Url = Annotated[str, AfterValidator(_http_url)]
 OptUrl = Annotated[str, AfterValidator(_optional_http_url)]
+
+
+def _phone(v: str) -> str:
+    """Spaces and dashes are dropped; a bare 10-digit number is taken to be Indian (+91)."""
+    raw = re.sub(r"[\s().-]", "", v)
+    if not raw:
+        return ""
+    if not re.fullmatch(r"\+?[0-9]{10,15}", raw):
+        raise ValueError("must be a phone number, like +91 98765 43110")
+    if raw.startswith("+"):
+        return raw
+    return "+91" + raw if len(raw) == 10 else "+" + raw
+
+
+Phone = Annotated[str, AfterValidator(_phone)]
 
 
 class Artist(BaseModel):
@@ -78,6 +94,8 @@ class EventOut(BaseModel):
     address: str
     map_link: str
     ticket_url: str
+    whatsapp_number: str = ""
+    call_number: str = ""
     artists: list[Artist] = []
     rules: list[str] = []
     venue_about: str = ""
@@ -171,6 +189,8 @@ class EventCreate(_EventFields, _ListFields):
     address: str = Field(default="", max_length=500)
     map_link: OptUrl = ""
     ticket_url: Url
+    whatsapp_number: Phone = ""
+    call_number: Phone = ""
     artists: list[Artist] = []
     rules: list[str] = []
     venue_about: str = Field(default="", max_length=3000)
@@ -199,6 +219,8 @@ class EventUpdate(_EventFields, _ListFields):
     address: str | None = Field(default=None, max_length=500)
     map_link: OptUrl | None = None
     ticket_url: Url | None = None
+    whatsapp_number: Phone | None = None
+    call_number: Phone | None = None
     artists: list[Artist] | None = None
     rules: list[str] | None = None
     venue_about: str | None = Field(default=None, max_length=3000)

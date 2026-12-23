@@ -31,6 +31,9 @@ class Event(Base):
     address: Mapped[str] = mapped_column(String(500), default="")
     map_link: Mapped[str] = mapped_column(String(1000), default="")
     ticket_url: Mapped[str] = mapped_column(String(1000))
+    # "+<country code><number>", or empty for no button
+    whatsapp_number: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    call_number: Mapped[str] = mapped_column(String(20), default="", server_default="")
     # list of {name, role, photo_url, bio, link} dicts, in display order
     artists: Mapped[list] = mapped_column(JSON, default=list, server_default=text("'[]'"))
     # free text shown beside the venue photos; blank lines separate paragraphs

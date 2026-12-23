@@ -13,6 +13,7 @@ import { AddToCalendar } from "../components/AddToCalendar";
 import { ShareMenu } from "../components/ShareMenu";
 import { GallerySection } from "../gallery/GallerySection";
 import type { GalleryItem } from "../gallery/types";
+import { ContactButtons } from "../components/ContactButtons";
 import { sizedUrl } from "../gallery/layout";
 import { VenueSection } from "../venue/VenueSection";
 
@@ -124,6 +125,7 @@ function EventFilm({ event, next }: { event: EventItem; next: EventItem | null }
               ) : <p className="film-story-paragraph" key={index}>{text.trim()}</p>;
             })}
           </div>
+          {!past && <ContactButtons event={event} />}
         </div>
         <aside className="film-story-aside" data-event-reveal><p className="eyebrow">Be part of the room</p><p>{where}</p>{(event.map_link || !past) && <div className="film-story-links">{event.map_link && <a className="text-link" href={event.map_link} target="_blank" rel="noopener noreferrer">Get directions ↗</a>}{!past && <TicketLink className="text-link" event={event}>Book your place ↗</TicketLink>}</div>}</aside>
       </section>

@@ -27,6 +27,8 @@ export function EventForm({ initial, submitting, error, onSubmit }: Props) {
     address: initial?.address ?? "",
     map_link: initial?.map_link ?? "",
     ticket_url: initial?.ticket_url ?? "",
+    whatsapp_number: initial?.whatsapp_number ?? "",
+    call_number: initial?.call_number ?? "",
     category: initial?.category ?? "",
     status: initial?.status ?? "draft",
   });
@@ -52,6 +54,7 @@ export function EventForm({ initial, submitting, error, onSubmit }: Props) {
       start_at: zonedToUtcIso(f.local, f.timezone), timezone: f.timezone,
       image_url: f.image_url.trim(), venue_name: f.venue_name.trim(), address: f.address.trim(),
       map_link: f.map_link.trim(), ticket_url: f.ticket_url.trim(), status: f.status,
+      whatsapp_number: f.whatsapp_number.trim(), call_number: f.call_number.trim(),
       category: f.category.trim(),
       display_object: f.display_object,
       tags: tagsText.split(",").map((t) => t.trim().replace(/^#+/, "").trim()).filter(Boolean),
@@ -87,6 +90,15 @@ export function EventForm({ initial, submitting, error, onSubmit }: Props) {
           <label>Ticket booking link
             <input type="url" required placeholder="https://…" value={f.ticket_url} onChange={(e) => set("ticket_url", e.target.value)} />
           </label>
+
+          <div className="row">
+            <label>WhatsApp number <small>(optional — shows a WhatsApp button)</small>
+              <input type="tel" maxLength={25} placeholder="+91 98765 43110" value={f.whatsapp_number} onChange={(e) => set("whatsapp_number", e.target.value)} />
+            </label>
+            <label>Call number <small>(optional — shows a Call button)</small>
+              <input type="tel" maxLength={25} placeholder="+91 98765 43110" value={f.call_number} onChange={(e) => set("call_number", e.target.value)} />
+            </label>
+          </div>
 
           <div className="row">
             <label>Category <small>(one main type — visitors can filter by it)</small>

@@ -21,6 +21,8 @@ export interface EventItem {
   address: string;
   map_link: string;
   ticket_url: string;
+  whatsapp_number?: string;
+  call_number?: string;
   artists: Artist[];
   rules: string[];
   venue_about: string;
@@ -49,6 +51,8 @@ export interface EventInput {
   address: string;
   map_link: string;
   ticket_url: string;
+  whatsapp_number?: string;
+  call_number?: string;
   artists: Artist[];
   rules: string[];
   venue_about: string;
