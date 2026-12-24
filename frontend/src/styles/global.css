@@ -551,6 +551,9 @@ td small { color: var(--muted); }
 .ft[data-in="true"] .ft-refl { opacity: .14; }
 .ft-legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding: 20px 0 28px; font-size: 13px; }
 .ft a:hover { color: var(--fg); }
+.ft-cols .ft-social { flex-direction: row; gap: 12px; }
+.ft-cols .ft-social a { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #2c2c2c; border-radius: 50%; }
+.ft-cols .ft-social a:hover { color: var(--gold-2); border-color: var(--gold-2); }
 @media (max-width: 860px) { .ft { margin-top: 88px; } .ft-top { grid-template-columns: 1fr; gap: 44px; padding-top: 48px; } .ft-word { margin-top: 48px; } }
 @media (max-width: 520px) { .ft-cols { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .ft-cols a { display: inline-block; padding: 7px 0; } .ft-cols ul { gap: 2px; } }
