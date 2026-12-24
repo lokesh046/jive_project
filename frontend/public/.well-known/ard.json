@@ -1,0 +1,16 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:jivexp.com:upcoming-events",
+      "displayName": "JIVE Experiences upcoming events",
+      "description": "Public event listings with start times, venues and ticket links.",
+      "type": "application/json",
+      "url": "https://jivexp.com/api/events?when=upcoming",
+      "representativeQueries": [
+        "What events are coming up at JIVE Experiences?",
+        "Where can I book tickets for the next JIVE event in Bengaluru?"
+      ]
+    }
+  ]
+}

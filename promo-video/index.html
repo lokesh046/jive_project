@@ -1,0 +1,157 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"eventTitle","type":"string","label":"Event Title","default":"THE OTHER SIDE"},
+    {"id":"eventSub","type":"string","label":"Subtitle","default":"NEW YEAR EVE 2027"},
+    {"id":"eventDate","type":"string","label":"Date","default":"31 DEC 2026"},
+    {"id":"eventTime","type":"string","label":"Time","default":"FROM 8 PM"},
+    {"id":"venueName","type":"string","label":"Venue","default":"ATLANTIS BREWERY · HSR LAYOUT"},
+    {"id":"rsvpPhone","type":"string","label":"RSVP Phone","default":"+91 98765 43110"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000000;
+        font-family: "Oswald", "Montserrat", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #000000;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20.6"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div
+        id="hook"
+        data-composition-id="hook"
+        data-composition-src="compositions/01-hook.html"
+        data-start="0"
+        data-duration="2.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="reveal"
+        data-composition-id="reveal"
+        data-composition-src="compositions/02-reveal.html"
+        data-start="2.5"
+        data-duration="4.0"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="venue"
+        data-composition-id="venue"
+        data-composition-src="compositions/03-venue.html"
+        data-start="6.5"
+        data-duration="4.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="lineup"
+        data-composition-id="lineup"
+        data-composition-src="compositions/04-lineup.html"
+        data-start="11.0"
+        data-duration="4.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="payoff"
+        data-composition-id="payoff"
+        data-composition-src="compositions/05-payoff.html"
+        data-start="15.5"
+        data-duration="2.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="endcard"
+        data-composition-id="endcard"
+        data-composition-src="compositions/06-endcard.html"
+        data-start="18.0"
+        data-duration="2.6"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- Driving techno music bed across 20s Reel -->
+      <audio
+        id="bgm-part-1"
+        class="clip"
+        src="assets/audio/bgm_002.wav"
+        data-start="0"
+        data-duration="14"
+        data-track-index="1"
+        data-volume="0.88"
+        data-fade-in="0.2"
+        data-fade-out="0.12"
+      ></audio>
+      <audio
+        id="bgm-part-2"
+        class="clip"
+        src="assets/audio/bgm_002.wav"
+        data-start="14"
+        data-duration="6.6"
+        data-track-index="1"
+        data-volume="0.88"
+        data-fade-in="0.12"
+        data-fade-out="0.9"
+      ></audio>
+
+      <!-- Riser into impact on payoff drop -->
+      <audio
+        id="sfx-riser-drop"
+        class="clip"
+        src="assets/audio/sfx_001.mp3"
+        data-start="13.2"
+        data-duration="4.5"
+        data-track-index="2"
+        data-volume="0.9"
+        data-fade-in="0.2"
+        data-fade-out="0.7"
+      ></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

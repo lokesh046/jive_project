@@ -1,0 +1,177 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #070706;
+      color: #f5f2eb;
+    }
+    .venue-slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .venue-bg-blur {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+      display: block;
+    }
+    .venue-arch-window {
+      position: absolute;
+      left: 140px;
+      top: 190px;
+      width: 800px;
+      height: 760px;
+      border-radius: 400px 400px 0 0;
+      overflow: hidden;
+      border: 2px solid rgba(213, 190, 130, 0.5);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
+    }
+    .venue-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .venue-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.92) 86%);
+    }
+    .venue-copy {
+      position: absolute;
+      left: 124px;
+      right: 170px;
+      top: 900px;
+      padding-left: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 8;
+    }
+    .venue-accent-line {
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 5px;
+      background: #d5be82;
+      transform-origin: top center;
+    }
+    .venue-eyebrow {
+      font-family: "Montserrat", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #d5be82;
+    }
+    .venue-headline {
+      font-family: "Oswald", sans-serif;
+      font-size: 92px;
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #ffffff 0%, #f1dfb0 65%, #d5be82 100%);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+  </style>
+
+  <div id="root" data-composition-id="venue" data-width="1080" data-height="1920">
+    <div id="venue-slide-1" class="clip venue-slide" data-start="0" data-duration="2.35">
+      <img class="venue-bg-blur" src="assets/media/atlantis-arches.jpg" alt="" data-layout-ignore />
+      <div class="venue-scrim" data-layout-ignore></div>
+      <div id="venue-arch-1" class="venue-arch-window" data-layout-ignore>
+        <img id="venue-img-1" class="venue-img" src="assets/media/atlantis-arches.jpg" alt="Atlantis arches" />
+      </div>
+      <div class="venue-copy">
+        <div id="venue-line-1" class="venue-accent-line" data-layout-ignore></div>
+        <div id="venue-eye-1" class="venue-eyebrow">ATLANTIS BREWERY</div>
+        <div id="venue-head-1" class="venue-headline">GOTHIC ARCHES &amp; SKYLIGHT</div>
+      </div>
+    </div>
+
+    <div id="venue-slide-2" class="clip venue-slide" data-start="2.25" data-duration="2.25">
+      <img class="venue-bg-blur" src="assets/media/atlantis-lounge.jpg" alt="" data-layout-ignore />
+      <div class="venue-scrim" data-layout-ignore></div>
+      <div id="venue-arch-2" class="venue-arch-window" data-layout-ignore>
+        <img id="venue-img-2" class="venue-img" src="assets/media/atlantis-lounge.jpg" alt="Atlantis lounge" />
+      </div>
+      <div class="venue-copy">
+        <div id="venue-line-2" class="venue-accent-line" data-layout-ignore></div>
+        <div id="venue-eye-2" class="venue-eyebrow">HSR LAYOUT · BENGALURU</div>
+        <div id="venue-head-2" class="venue-headline">LOUNGE, BALCONIES &amp; VIP</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#venue-arch-1",
+      { scale: 0.94, opacity: 0.6 },
+      { scale: 1, opacity: 1, duration: 0.5, ease: "expo.out" },
+      0
+    );
+    tl.fromTo(
+      "#venue-img-1",
+      { scale: 1.0, y: 0 },
+      { scale: 1.12, y: -16, duration: 2.3, ease: "power1.inOut" },
+      0
+    );
+    tl.fromTo("#venue-line-1", { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: "expo.out" }, 0.1);
+    tl.fromTo(
+      "#venue-eye-1",
+      { opacity: 0, clipPath: "inset(0 100% 0 0)" },
+      { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.35, ease: "power4.out" },
+      0.16
+    );
+    tl.fromTo(
+      "#venue-head-1",
+      { opacity: 0, x: -28, filter: "blur(8px)" },
+      { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.42, ease: "expo.out" },
+      0.24
+    );
+
+    tl.fromTo(
+      "#venue-slide-2",
+      { clipPath: "inset(100% 0 0 0)" },
+      { clipPath: "inset(0% 0 0 0)", duration: 0.42, ease: "expo.inOut", immediateRender: false },
+      2.25
+    );
+    tl.fromTo(
+      "#venue-img-2",
+      { scale: 1.12, y: 16 },
+      { scale: 1.0, y: 0, duration: 2.2, ease: "power1.inOut", immediateRender: false },
+      2.25
+    );
+    tl.fromTo(
+      "#venue-line-2",
+      { scaleY: 0 },
+      { scaleY: 1, duration: 0.35, ease: "expo.out", immediateRender: false },
+      2.42
+    );
+    tl.fromTo(
+      "#venue-eye-2",
+      { opacity: 0, clipPath: "inset(0 100% 0 0)" },
+      { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.35, ease: "power4.out", immediateRender: false },
+      2.48
+    );
+    tl.fromTo(
+      "#venue-head-2",
+      { opacity: 0, x: -28, filter: "blur(8px)" },
+      { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.42, ease: "expo.out", immediateRender: false },
+      2.56
+    );
+
+    window.__timelines["venue"] = tl;
+  </script>
+</template>

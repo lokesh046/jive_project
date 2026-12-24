@@ -7,3 +7,8 @@
 # local-only demo photos and database
 frontend/public/local-media/
 backend/local.db
+
+# generated video tool caches
+promo-video/.hyperframes/
+promo-video/.thumbnails/
+promo-video/.waveform-cache/
