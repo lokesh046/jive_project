@@ -45,7 +45,7 @@ export function SiteFooter() {
       <div className="ft-top">
         <div className="ft-brand">
           <Link className="ft-mark" to="/" aria-label="JIVE Experiences — home">JIVE</Link>
-          <p>Intimate live music evenings in converted mills, vaults and warehouses.</p>
+          <p>Live music nights and New Year's Eve parties in Bengaluru.</p>
         </div>
         <div className="ft-cols">
           {COLUMNS.map((c) => (
