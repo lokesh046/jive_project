@@ -706,6 +706,15 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .portal-outro[data-arrived="true"] :is(h1, h2, h3, p, a, button) { transform: none; opacity: 1; }
 .portal-outro[data-arrived="true"] p { transition-delay: .2s; }
 .portal-outro[data-arrived="true"] :is(a, button) { transition-delay: .32s; }
+/* Wide artwork carries the event's name itself, so it is kept clear of the text and buttons. */
+.has-wide-banner .portal-scrim { background: linear-gradient(to top, rgba(0, 0, 0, .86), transparent 34%); }
+@media (max-aspect-ratio: 1/1) { .has-wide-banner .portal-photo-artwork { object-position: center 36%; } }
+@media (min-aspect-ratio: 1/1) {
+  .has-wide-banner .portal-photo-artwork { height: calc(100% - 132px); object-position: center top; }
+  .has-wide-banner .portal-copy { bottom: 22px; gap: 8px; }
+  .has-wide-banner .portal-copy .eyebrow { display: none; }
+  .has-wide-banner .portal-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 @media (prefers-reduced-motion: reduce) { .portal-canvas { animation: none; } .portal-outro, .portal-outro * { transition: none !important; } }
 
 /* Home page: the hero fills the whole screen and the header floats over it. */
