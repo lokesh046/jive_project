@@ -1,3 +1,4 @@
+import { sizedUrl } from "./layout";
 import { SafeImage } from "../components/SafeImage";
 import type { GalleryItem } from "./types";
 
@@ -11,7 +12,7 @@ export function ArtistSpotlight({ items }: { items: GalleryItem[] }) {
       {items.map((a, i) => (
         <article key={a.id} className="spot-card" data-event-reveal>
           <div className="spot-photo">
-            <SafeImage src={a.image} alt={a.label} loading="lazy" />
+            <SafeImage src={sizedUrl(a.image, innerWidth < 768 ? 640 : 960, "q_auto:good")} decoding="async" alt={a.label} loading="lazy" />
             <span className="spot-photo-shade" aria-hidden="true" />
             <span className="spot-live" aria-hidden="true">LIVE / JIVE</span>
             <span className="spot-photo-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>

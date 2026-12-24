@@ -1,3 +1,4 @@
+import { sizedUrl } from "./layout";
 import { SafeImage } from "../components/SafeImage";
 import type { GalleryItem } from "./types";
 
@@ -7,7 +8,7 @@ export function StaticGallery({ items }: { items: GalleryItem[] }) {
     <ul className={`artist-grid${items.length === 1 ? " is-single" : ""}`}>
       {items.map((a) => (
         <li key={a.id} className="artist-card">
-          <div className="artist-photo"><SafeImage src={a.image} alt={a.label} loading="lazy" /></div>
+          <div className="artist-photo"><SafeImage src={sizedUrl(a.image, innerWidth < 768 ? 640 : 960, "q_auto:good")} decoding="async" alt={a.label} loading="lazy" /></div>
           <div className="artist-info">
             {a.kicker && <span className="eyebrow">{a.kicker}</span>}
             <h3>{a.label}</h3>

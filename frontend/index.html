@@ -27,6 +27,24 @@
     <meta name="twitter:description" content="JIVE Experiences presents live music nights and New Year's Eve parties in Bengaluru. See upcoming events, artists and venues, and book your tickets." />
     <meta name="twitter:image" content="https://jivexp.com/brand/og-home.jpg" />
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "JIVE Experiences", "url": "https://jivexp.com/", "logo": "https://jivexp.com/icon-512.png"}</script>
+    <script>
+      if (location.pathname === "/") {
+        for (const [file, priority] of [["jive-gold-3d-1600.webp", "high"], ["hero/dj-smoke.webp", "auto"], ["hero/dj-club.webp", "auto"], ["hero/dj-girl.webp", "auto"]]) {
+          const link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.fetchPriority = priority;
+          link.href = "/brand/" + file;
+          if (priority === "high") {
+            link.imageSrcset = "/brand/jive-gold-3d-800.webp 800w, /brand/jive-gold-3d-1600.webp 1600w";
+            link.imageSizes = "(max-width: 1100px) 100vw, 1040px";
+          } else if (innerWidth < 768 && !file.includes("smoke")) {
+            link.href = link.href.replace(".webp", "-300.webp");
+          }
+          document.head.append(link);
+        }
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />

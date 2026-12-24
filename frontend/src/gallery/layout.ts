@@ -12,7 +12,7 @@ export const copiesFor = (n: number) => Math.max(2, Math.ceil(10 / Math.max(1, n
 export function sizedUrl(url: string, w: number, quality = "q_auto"): string {
   const m = url.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/);
   if (!m || /^[a-z]{1,3}_[^/]+\//.test(m[2])) return url;
-  return `${m[1]}w_${w},c_limit,${quality}/${m[2]}`;
+  return `${m[1]}w_${w},c_limit,f_auto,${quality}/${m[2]}`;
 }
 
 export function randomCode(): string {

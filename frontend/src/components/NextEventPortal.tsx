@@ -9,7 +9,7 @@ import { EventLink } from "./EventLink";
 import { PortalReveal } from "./PortalReveal";
 import { TicketLink } from "./TicketLink";
 
-const BANNER = { src: "/brand/jive-banner.jpg", alt: "JIVE Experiences" };
+const BANNER = { src: "/brand/jive-banner.webp", alt: "JIVE Experiences" };
 
 /** Under the hero: the word "Discover" on black; scrolling zooms into its o and the next event's poster fills the screen. */
 export function NextEventPortal() {

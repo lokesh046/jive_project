@@ -1,3 +1,4 @@
+import { sizedUrl } from "./layout";
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { SafeImage } from "../components/SafeImage";
@@ -159,7 +160,7 @@ export function CardHandGallery({ items, cardWidth = 440 }: CardHandGalleryProps
                   }}
                 >
                   <span className="ch-face" style={{ width }}>
-                    <SafeImage src={item.image} alt="" loading={isActive ? "eager" : "lazy"} />
+                    <SafeImage src={sizedUrl(item.image, innerWidth < 768 ? 640 : 960, "q_auto:good")} decoding="async" alt="" loading={isActive ? "eager" : "lazy"} />
                   </span>
                 </motion.button>
               </motion.div>

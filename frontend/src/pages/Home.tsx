@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useSt
 import { useLocation, useSearchParams } from "react-router-dom";
 import { api, type EventWhen } from "../api/client";
 import type { EventItem } from "../types";
+import { useNearViewport } from "../lib/useNearViewport";
 import { HeroSphere } from "../components/HeroSphere";
 import { NextEventPortal } from "../components/NextEventPortal";
 import { Loader } from "../components/Loader";
@@ -71,6 +72,7 @@ export function Home() {
   // Arriving on /#events (the "All experiences" link) starts at the programme, not the hero. A saved
   // position from the programme is restored by the wheel instead.
   const { hash, state } = useLocation();
+  const [programme, nearby] = useNearViewport();
   useLayoutEffect(() => {
     if (hash !== "#events" || (state as { restoreProgramme?: unknown } | null)?.restoreProgramme) return;
     const section = document.getElementById("events")!;
@@ -89,7 +91,7 @@ export function Home() {
     <>
       <Hero />
       <NextEventPortal />
-      <section className="section programme" id="events" aria-labelledby="programme-title">
+      <section ref={programme} className="section programme" id="events" aria-labelledby="programme-title">
         <div className="section-head">
           <div className="programme-heading">
             <h2 id="programme-title">{showPast ? "Past experiences" : "What's next"}</h2>
@@ -128,10 +130,10 @@ export function Home() {
           ? <div className="state empty-programme"><span className="eyebrow">The archive</span><h3>Nothing here yet.</h3><p>Events will be kept here once they have happened.</p></div>
           : <div className="state empty-programme"><span className="eyebrow">More to come</span><h3>The next night is taking shape.</h3><p>New dates will be announced here. Check back soon.</p></div>)}
         {events && events.length > 0 && shown && shown.length === 0 && <div className="state empty-programme"><span className="eyebrow">No match</span><h3>Nothing under “{filter?.value}”.</h3><p>Try another category, or see everything.</p><button className="btn btn-ghost" onClick={() => choose({ filter: null })}>Show all ↗</button></div>}
-        {shown && shown.length > 0 && <Suspense fallback={<Loader label="Loading events" />}><EventWheel key={`${when}-${filter?.kind}-${filter?.value}-${reload}`} events={shown} /></Suspense>}
+        {shown && shown.length > 0 && (nearby || hash === "#events" || state?.restoreProgramme) && <Suspense fallback={<Loader label="Loading events" />}><EventWheel key={`${when}-${filter?.kind}-${filter?.value}-${reload}`} events={shown} /></Suspense>}
       </section>
       <section className="section about-jive" id="about" aria-labelledby="about-title">
-        <figure className="about-media"><img src="/brand/jive-banner.jpg" alt="JIVE Experiences" loading="lazy" width={1280} height={800} /></figure>
+        <figure className="about-media"><img src="/brand/jive-banner.webp" alt="JIVE Experiences" loading="lazy" width={1280} height={800} /></figure>
         <div className="about-copy"><h2 id="about-title">Some nights<br />stay with you.</h2><p>That moment when the music hits and the whole room moves together. That's what brings us here. That's JIVE.</p><a className="text-link" href="#events">Find your next experience <span aria-hidden="true">↗</span></a></div>
       </section>
     </>

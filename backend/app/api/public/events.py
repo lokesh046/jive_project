@@ -15,12 +15,14 @@ router = APIRouter(prefix="/events", tags=["public events"], dependencies=[Depen
 
 @router.get("", response_model=list[EventOut])
 def list_events(
+    response: Response,
     when: Literal["upcoming", "past", "all"] | None = Query(None, description="upcoming (default), past or all"),
     include_past: bool = Query(False, description="same as when=all; kept for older clients"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
 ):
+    response.headers["Cache-Control"] = "private, max-age=30, stale-while-revalidate=30"
     mode = when or ("all" if include_past else "upcoming")
     now = datetime.now(timezone.utc)
     stmt = select(Event).where(Event.status == EventStatus.published)
@@ -35,12 +37,13 @@ def list_events(
 
 
 @router.get("/{slug}", response_model=EventOut)
-def get_event(slug: str, db: Session = Depends(get_db)):
+def get_event(slug: str, response: Response, db: Session = Depends(get_db)):
     event = db.scalar(
         select(Event).where(Event.slug == slug, Event.status == EventStatus.published)
     )
     if event is None:
         raise HTTPException(status_code=404, detail="Event not found")
+    response.headers["Cache-Control"] = "private, max-age=30"
     return event
 
 

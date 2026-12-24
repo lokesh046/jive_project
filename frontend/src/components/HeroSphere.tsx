@@ -10,7 +10,7 @@ import { api } from "../api/client";
 import { sizedUrl } from "../gallery/layout";
 
 /** Shown until the admin adds their own (Admin → Hero photos). */
-export const DEFAULT_HERO_IMAGES = ["dj-smoke.png", "dj-club.png", "dj-girl.png"].map((n) => `/brand/hero/${n}`);
+export const DEFAULT_HERO_IMAGES = ["dj-smoke.webp", "dj-club.webp", "dj-girl.webp"].map((n) => `/brand/hero/${n}`);
 
 const RAD = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -146,7 +146,11 @@ export function HeroSphere() {
     let down: { x: number; id: number; moved: boolean } | null = null;
 
     const frame = (now: number) => {
-      const dt = Math.min(0.034, (now - last) / 1000);
+      if (!down && innerWidth < 768 && now - last < 30) {
+        raf = visible ? requestAnimationFrame(frame) : 0;
+        return;
+      }
+      const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       rate += (1 - rate) * (1 - Math.exp(-dt / 1.17)); // starts fast, settles to the base speed
       if (!reduce && focusNow.current < 0) t += dt * SPEED * rate;
@@ -230,6 +234,11 @@ export function HeroSphere() {
     return () => { window.removeEventListener("keydown", onKey); root?.classList.remove("sphere-open"); };
   }, [focus]);
 
+  const thumbnails = images.map((url) => {
+    if (innerWidth >= 768) return sizedUrl(url, 420, "q_auto:good");
+    return DEFAULT_HERO_IMAGES.includes(url) && !url.includes("smoke")
+      ? url.replace(".webp", "-300.webp") : sizedUrl(url, 300, "q_auto:good");
+  });
   const opened = focus >= 0 && lay && images ? images[lay.img[focus]] : null;
 
   return (
@@ -241,7 +250,7 @@ export function HeroSphere() {
             <div key={i} data-tile={i} className="hsp-tile"
               ref={(el) => { tileEls.current[i] = el; }}
               style={{ width: lay.w, height: lay.h, left: -lay.w / 2, top: -lay.h / 2 }}>
-              <img src={sizedUrl(images[lay.img[i]], 420, "q_auto:good")} alt="" draggable={false} decoding="async" />
+              <img src={thumbnails[lay.img[i] % thumbnails.length]} alt="" draggable={false} decoding="async" />
             </div>
           ))}
         </div>
