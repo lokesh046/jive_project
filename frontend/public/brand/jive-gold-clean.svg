@@ -20,7 +20,7 @@
 </defs>
 <use href="#letters" transform="translate(0 3)" fill="#9b6505" stroke="#875605" stroke-width="1.5"/>
 <use href="#letters" fill="url(#gold)" stroke="url(#edge)" stroke-width="1" stroke-linejoin="round"/>
-<g fill="none" stroke="url(#gold)" stroke-width="6" stroke-linejoin="miter" stroke-linecap="square"><path d="M26 0H0V40H26M0 20H23" transform="translate(143 373)" />
+<g fill="none" stroke="#f6d26b" stroke-width="6" stroke-linejoin="miter" stroke-linecap="square"><path d="M26 0H0V40H26M0 20H23" transform="translate(143 373)" />
 <path d="M0 0L28 40M28 0L0 40" transform="translate(245 373)" />
 <path d="M0 40V0H17C34 0 34 21 17 21H0" transform="translate(347 373)" />
 <path d="M26 0H0V40H26M0 20H23" transform="translate(449 373)" />

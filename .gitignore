@@ -12,3 +12,5 @@ backend/local.db
 promo-video/.hyperframes/
 promo-video/.thumbnails/
 promo-video/.waveform-cache/
+promo-video/.scratch/
+promo-video/.transcode-cache/

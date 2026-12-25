@@ -133,7 +133,7 @@ export function Home() {
         {shown && shown.length > 0 && (nearby || hash === "#events" || state?.restoreProgramme) && <Suspense fallback={<Loader label="Loading events" />}><EventWheel key={`${when}-${filter?.kind}-${filter?.value}-${reload}`} events={shown} /></Suspense>}
       </section>
       <section className="section about-jive" id="about" aria-labelledby="about-title">
-        <figure className="about-media"><img src="/brand/jive-banner.webp" alt="JIVE Experiences" loading="lazy" width={1280} height={800} /></figure>
+        <figure className="about-media"><img src="/brand/jive-gold-3d-1600.webp" alt="JIVE Experiences" loading="lazy" width={1600} height={583} decoding="async" /></figure>
         <div className="about-copy"><h2 id="about-title">Some nights<br />stay with you.</h2><p>That moment when the music hits and the whole room moves together. That's what brings us here. That's JIVE.</p><a className="text-link" href="#events">Find your next experience <span aria-hidden="true">↗</span></a></div>
       </section>
     </>

@@ -81,7 +81,7 @@ function EventFilm({ event, next }: { event: EventItem; next: EventItem | null }
   return (
     <article className="event-film" ref={page}>
       <section className="film-intro" aria-labelledby="film-title">
-        <div className="film-navigation"><AllExperiencesLink>← All experiences</AllExperiencesLink><span>JIVE / {past ? "ARCHIVE" : "LIVE"}</span><a href="#film-image">Discover ↓</a></div>
+        <div className="film-navigation"><AllExperiencesLink>← All experiences</AllExperiencesLink><span>JIVE / {past ? "ARCHIVE" : "LIVE"}</span></div>
         <div className="film-title-wrap"><EventArtwork event={event} detail /><p className="eyebrow">A JIVE experience</p><h1 ref={heading} tabIndex={-1} id="film-title">{event.title}</h1>{(event.category || event.tags.length > 0) && <ul className="film-tags" aria-label="Category and tags">{event.category && <li><Link className="is-category" to={`/?${past ? "when=past&" : ""}category=${encodeURIComponent(event.category)}#events`}>{event.category}</Link></li>}{event.tags.map((t) => <li key={t}><Link to={`/?${past ? "when=past&" : ""}tag=${encodeURIComponent(t)}#events`}>#{t}</Link></li>)}</ul>}</div>
         <div className="film-credit"><span>Presented by</span><strong>JIVE Experiences</strong><span>At</span><strong>{event.venue_name}</strong></div>
         <dl className="film-details">
@@ -93,7 +93,7 @@ function EventFilm({ event, next }: { event: EventItem; next: EventItem | null }
         <div className="film-booking">
           <span className="film-cross top-left" aria-hidden="true">+</span><span className="film-cross top-right" aria-hidden="true">+</span><span className="film-cross bottom-left" aria-hidden="true">+</span><span className="film-cross bottom-right" aria-hidden="true">+</span>
           {!past && <TicketLink className="film-action" event={event}><span>Get tickets</span><span aria-hidden="true">↗</span></TicketLink>}
-          <a className="film-action" href="#film-story"><span>{past ? "The experience" : "Discover more"}</span><span aria-hidden="true">↓</span></a>
+          <a className="film-action" href="#film-story"><span>{past ? "The experience" : "Experience more"}</span><span aria-hidden="true">↓</span></a>
         </div>
         <div className="film-tools">{!past && <AddToCalendar event={event} />}<ShareMenu event={event} /></div>
       </section>

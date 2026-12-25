@@ -6,10 +6,11 @@ export type PortalPhoto = { src: string; alt: string };
 type Props = {
   /** The wordmark. */
   word: string;
-  /** Which letter's counter becomes the window (0 is the first). It should be a round one: o, O or 0. Defaults to the first of those. */
+  /** Which letter's counter becomes the window (0 is the first). Defaults to the first o, O or 0. */
   letter?: number;
   /** The photo seen through the counter. */
   image: PortalPhoto;
+  video?: string;
   /** Shown over the photo once it fills the screen. */
   children?: ReactNode;
   /** How much page scroll the zoom takes, in screen heights. */
@@ -34,11 +35,11 @@ function resolveColour(value: string, within: HTMLElement, fallback: string) {
   return (name ? getComputedStyle(within).getPropertyValue(name).trim() : value) || fallback;
 }
 
-type Mark = { font: string; size: number; x: number; y: number; cx: number; cy: number; hx: number; hy: number; ax: number; ay: number };
+type Mark = { paint: () => void; cx: number; cy: number; windowPath: Path2D; ax: number; ay: number };
 
 /**
- * Finds a letter's counter, the hole inside it: draws the letter large, then floods outward from its middle
- * through the empty pixels. Returns the counter's box and the letter's ink box, both as shares of the font
+ * Finds a letter's counter, the hole inside it: draws the letter large, then floods outward from inside the counter
+ * through the empty pixels. Returns the counter's box and outline, both as shares of the font
  * size from the letter's origin on the baseline.
  */
 const counters = new Map<string, ReturnType<typeof findCounter>>();
@@ -68,10 +69,9 @@ function findCounter(ch: string, family: string, weight: number) {
         t = Math.min(t, y);
         b = Math.max(b, y);
       }
-  const box = { l, t, r, b };
-  // Start from the middle of the ink, or the first empty pixel to its right.
+  // The R encloses space only in its upper bowl.
   let sx = Math.round((l + r) / 2);
-  const sy = Math.round((t + b) / 2);
+  const sy = Math.round(t + (b - t) * (ch === "R" ? 0.24 : 0.5));
   while (sx < r && ink(sx, sy)) sx++;
   const seen = new Uint8Array(S * S * 4);
   const stack = [sx, sy];
@@ -96,8 +96,25 @@ function findCounter(ch: string, family: string, weight: number) {
   // A letter with no closed counter: fall back to a hole half the size of the letter.
   if (open) [cl, ct, cr, cb] = [l + (r - l) * 0.3, t + (b - t) * 0.3, r - (r - l) * 0.3, b - (b - t) * 0.3];
   const f = (v: number, o: number) => (v - o) / S;
+  // Trace both sides of the enclosed area. Slight overlap under the gold
+  // stroke keeps the opening seamless when magnified.
+  const path = new Path2D();
+  const right: number[][] = [];
+  for (let y = Math.ceil(ct); y <= cb; y++) {
+    let left = Math.ceil(cl), end = Math.floor(cr);
+    const row = y * S * 2;
+    if (!open) {
+      while (left <= end && !seen[row + left]) left++;
+      while (end >= left && !seen[row + end]) end--;
+    }
+    if (left > end) continue;
+    path.lineTo(f(left - 1, S * 0.5), f(y, S * 1.4));
+    right.push([f(end + 2, S * 0.5), f(y, S * 1.4)]);
+  }
+  for (const [x, y] of right.reverse()) path.lineTo(x, y);
+  path.closePath();
   return {
-    ink: { l: f(box.l, S * 0.5), r: f(box.r, S * 0.5), t: f(box.t, S * 1.4), b: f(box.b, S * 1.4) },
+    path,
     hole: { l: f(cl, S * 0.5), r: f(cr + 1, S * 0.5), t: f(ct, S * 1.4), b: f(cb + 1, S * 1.4) },
   };
 }
@@ -107,10 +124,11 @@ function findCounter(ch: string, family: string, weight: number) {
  * zooms into that counter: the wordmark swells past the edges of the screen until the counter is the whole
  * screen and the photo fills it, then your content plays in and the page carries on.
  */
-export function PortalReveal({ word, letter, image, children, length = 2.5, ground = "var(--bg)", ink = "var(--gold-2)", weight = 400, className = "" }: Props) {
+export function PortalReveal({ word, letter, image, video, children, length = 2.5, ground = "var(--bg)", ink = "var(--gold-2)", weight = 400, className = "" }: Props) {
   const host = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const photo = useRef<HTMLDivElement>(null);
+  const clip = useRef<HTMLVideoElement>(null);
   const hint = useRef<HTMLParagraphElement>(null);
   const [arrived, setArrived] = useState(false);
   const pick = letter ?? Math.max(0, [...word].findIndex((ch) => "oO0".includes(ch)));
@@ -120,6 +138,7 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
     const cv = canvas.current!;
     const g = cv.getContext("2d")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const movie = reduced ? null : clip.current;
     let p = 0;
     let frame = 0;
     let running = false;
@@ -164,26 +183,29 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
       size = { w, h, dpr };
       const family = getComputedStyle(cv).fontFamily;
       g.font = `${weight} 100px ${family}`;
-      g.letterSpacing = "-4px";
+      g.letterSpacing = "0px";
       // Fitted by its ink, overhangs and all, so no letter ever runs off the side at rest.
+      const prefix = word.slice(0, pick);
       const probe = g.measureText(word);
       const fit = Math.min(((w * (w < 640 ? 0.9 : 0.86)) / (probe.actualBoundingBoxRight + probe.actualBoundingBoxLeft)) * 100, h * 0.55);
       const font = `${weight} ${fit}px ${family}`;
       g.font = font;
-      g.letterSpacing = `${-0.04 * fit}px`;
+      g.letterSpacing = "0px";
       const whole = g.measureText(word);
       // Centred on its ink, not its advance, so the side bearings and the tracking don't push it over.
       const x = w / 2 - (whole.actualBoundingBoxRight - whole.actualBoundingBoxLeft) / 2;
       const y = h / 2 + (whole.actualBoundingBoxAscent - whole.actualBoundingBoxDescent) / 2;
-      const lx = x + g.measureText(word.slice(0, pick)).width;
-      const { ink: box, hole } = counterOf(word[pick] ?? "o", family, weight);
-      // The hole is cut halfway between the counter and the letter's outside edge; the letter, drawn over it,
-      // trims it back to exactly the counter's shape.
+      const lx = x + g.measureText(prefix).width;
+      const { path, hole } = counterOf(word[pick] ?? "o", family, weight);
+      const windowPath = new Path2D();
+      windowPath.addPath(path, new DOMMatrix([fit, 0, 0, fit, lx, y]));
       const ax = ((hole.r - hole.l) / 2) * fit;
       const ay = ((hole.b - hole.t) / 2) * fit;
-      const hx = (ax + ((box.r - box.l) / 2) * fit) / 2;
-      const hy = (ay + ((box.b - box.t) / 2) * fit) / 2;
-      mark = { font, size: fit, x, y, cx: lx + ((hole.l + hole.r) / 2) * fit, cy: y + ((hole.t + hole.b) / 2) * fit, hx, hy, ax, ay };
+      mark = { paint: () => {
+        g.font = font;
+        g.letterSpacing = "0px";
+        g.fillText(word, x, y);
+      }, cx: lx + hole.l * fit + ax, cy: y + hole.t * fit + ay, windowPath, ax, ay };
       drawn = "";
       // Drawn straight away, on or off screen, so the wordmark is there from the first frame.
       draw(k);
@@ -206,6 +228,11 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
       const m = smooth(clamp(k * 1.25, 0, 1));
       const tx = mark.cx + (w / 2 - mark.cx) * m;
       const ty = mark.cy + (h / 2 - mark.cy) * m;
+      // Start with a wider view of the crowd inside the small opening.
+      if (movie) {
+        const scale = Math.min(1, Math.max(mark.ax * s * 3 / w, mark.ay * s * 3 / h, 0.22));
+        movie.style.transform = `translate(${tx - w / 2}px, ${ty - h / 2 - (1 - scale) * h * 0.07}px) scale(${scale})`;
+      }
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, cv.width, cv.height);
       if (k >= 1) return;
@@ -215,14 +242,10 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
       g.fillRect(0, 0, w, h);
       g.setTransform(dpr * s, 0, 0, dpr * s, dpr * (tx - mark.cx * s), dpr * (ty - mark.cy * s));
       g.globalCompositeOperation = "destination-out";
-      g.beginPath();
-      g.ellipse(mark.cx, mark.cy, mark.hx, mark.hy, 0, 0, Math.PI * 2);
-      g.fill();
+      g.fill(mark.windowPath);
       g.globalCompositeOperation = "source-over";
-      g.font = mark.font;
-      g.letterSpacing = `${-0.04 * mark.size}px`;
       g.fillStyle = colours.ink;
-      g.fillText(word, mark.x, mark.y);
+      mark.paint();
     };
 
     // The loop runs only while the zoom is catching up with the scroll, and only on screen: a scroll, a resize
@@ -235,6 +258,7 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
     };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      if (!visible) movie?.pause();
       wake();
     });
     io.observe(el);
@@ -254,7 +278,12 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
       const target = clamp(-b.top / Math.max(1, b.height - window.innerHeight), 0, 1);
       p = reduced || Math.abs(target - p) > 0.5 ? target : p + (target - p) * (1 - Math.exp(-dt * 9));
       if (Math.abs(target - p) < 0.0002) p = target;
-      k = clamp(p / 0.86, 0, 1);
+      k = clamp(p / (movie ? 0.73 : 0.86), 0, 1);
+      if (movie) {
+        movie.style.opacity = String(1 - smooth(clamp((p - 0.81) / 0.12, 0, 1)));
+        if (!visible || p >= 0.93) movie.pause();
+        else if (movie.paused && !movie.error) void movie.play().catch(() => {});
+      }
       draw(k);
       // The photo sits a little deeper than the wordmark: it drifts up and eases back as you go in, so it reads
       // as a view through the letter rather than a picture pasted behind it.
@@ -272,6 +301,7 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
       if (running) frame = requestAnimationFrame(tick);
     }
     return () => {
+      movie?.pause();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", wake);
       io.disconnect();
@@ -281,7 +311,7 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
       window.clearTimeout(riseTimer);
       document.fonts.removeEventListener("loadingdone", remeasure);
     };
-  }, [word, pick, ground, ink, weight]);
+  }, [word, pick, ground, ink, weight, video]);
 
   return (
     <section ref={host} className={`portal ${className}`} style={{ height: `${(length + 1) * 100}svh`, background: ground }} aria-labelledby="portal-word">
@@ -289,6 +319,7 @@ export function PortalReveal({ word, letter, image, children, length = 2.5, grou
         <div ref={photo} className="portal-photo">
           <img src={image.src} alt="" aria-hidden="true" className="portal-photo-backdrop" decoding="async" />
           <img src={image.src} alt={image.alt} className="portal-photo-artwork" decoding="async" />
+          {video && <video ref={clip} src={video} className="portal-video" muted playsInline loop preload="none" aria-hidden="true" />}
         </div>
         <canvas ref={canvas} aria-hidden="true" className="portal-canvas" />
         <h2 id="portal-word" className="sr-only">{word}</h2>
