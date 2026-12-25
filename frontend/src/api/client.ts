@@ -1,4 +1,4 @@
-import type { AdminEvent, EventInput, EventItem } from "../types";
+import type { AdminEvent, ContactInput, ContactMessage, EventInput, EventItem } from "../types";
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "http://localhost:8000";
 
@@ -70,6 +70,14 @@ export const api = {
   adminHeroImages: () => request<{ images: string[] }>("/admin/site/hero-images"),
   adminSetHeroImages: (images: string[]) =>
     request<{ images: string[] }>("/admin/site/hero-images", { method: "PUT", body: JSON.stringify({ images }) }),
+
+  contactCategories: () => request<{ categories: string[] }>("/contact/categories"),
+  sendContact: (body: ContactInput) => request<{ ok: boolean }>("/contact", { method: "POST", body: JSON.stringify(body) }),
+  adminContactCategories: () => request<{ categories: string[] }>("/admin/contact/categories"),
+  adminSetContactCategories: (categories: string[]) =>
+    request<{ categories: string[] }>("/admin/contact/categories", { method: "PUT", body: JSON.stringify({ categories }) }),
+  adminContactMessages: () => request<ContactMessage[]>("/admin/contact/messages"),
+  adminDeleteContactMessage: (id: number) => request<void>(`/admin/contact/messages/${id}`, { method: "DELETE" }),
 
   me: () => request<{ email: string }>("/auth/me"),
   googleLogin: (credential: string) =>

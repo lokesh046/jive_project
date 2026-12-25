@@ -7,8 +7,10 @@ from sqlalchemy.orm import Session
 from app.core.ratelimit import upload_limiter
 from app.db.session import get_db
 from app.deps import current_admin
+from app.api.public.contact import CATEGORIES_KEY, read_categories
 from app.api.public.site import HERO_KEY
-from app.models import Event, SiteSetting
+from app.models import ContactMessage, Event, SiteSetting
+from app.schemas.contact import ContactCategories, ContactMessageOut
 from app.schemas.event import EventAdminOut, EventCreate, EventUpdate
 from app.schemas.site import HeroImages
 from app.services import storage
@@ -107,3 +109,33 @@ def set_hero_images(body: HeroImages, db: Session = Depends(get_db)):
         row.value = body.images
     db.commit()
     return body
+
+
+@router.get("/contact/categories", response_model=ContactCategories)
+def get_contact_categories(db: Session = Depends(get_db)):
+    return ContactCategories(categories=read_categories(db))
+
+
+@router.put("/contact/categories", response_model=ContactCategories)
+def set_contact_categories(body: ContactCategories, db: Session = Depends(get_db)):
+    row = db.get(SiteSetting, CATEGORIES_KEY)
+    if row is None:
+        db.add(SiteSetting(key=CATEGORIES_KEY, value=body.categories))
+    else:
+        row.value = body.categories
+    db.commit()
+    return body
+
+
+@router.get("/contact/messages", response_model=list[ContactMessageOut])
+def list_messages(db: Session = Depends(get_db)):
+    return db.scalars(select(ContactMessage).order_by(ContactMessage.id.desc()).limit(500)).all()
+
+
+@router.delete("/contact/messages/{message_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_message(message_id: int, db: Session = Depends(get_db)):
+    message = db.get(ContactMessage, message_id)
+    if message is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Message not found")
+    db.delete(message)
+    db.commit()

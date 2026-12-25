@@ -55,6 +55,7 @@ export function Dashboard() {
         <div className="head-actions">
           <Link className="btn btn-gold" to="/admin/events/new">+ New event</Link>
           <Link className="btn btn-ghost" to="/admin/hero">Hero photos</Link>
+          <Link className="btn btn-ghost" to="/admin/contact">Contact form</Link>
           <button className="btn btn-ghost" onClick={logout}>Sign out</button>
         </div>
       </header>

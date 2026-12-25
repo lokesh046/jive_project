@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 
 const COLUMNS = [
-  { title: "Explore", links: [{ label: "Upcoming events", href: "/#events" }, { label: "About JIVE", href: "/#about" }] },
+  { title: "Explore", links: [{ label: "Upcoming events", href: "/#events" }, { label: "About JIVE", href: "/#about" }, { label: "Contact us", to: "/contact" }] },
   { title: "Organisers", links: [{ label: "Admin sign in", to: "/admin" }] },
 ];
 /** Each icon is drawn on a 24 x 24 grid in the link's own colour. */

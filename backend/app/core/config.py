@@ -25,6 +25,15 @@ class Settings(BaseSettings):
     public_site_url: str = "http://localhost:5173"
     # Path of the built frontend/dist/index.html, which link previews are cut from.
     frontend_index: str = ""
+    # Contact form emails over SMTP (for Gmail: smtp.gmail.com, port 587 and an App Password).
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""
+    mail_from_name: str = "JIVE Experiences"
+    # Who receives them. Empty: the first address in ADMIN_EMAILS.
+    contact_to_email: str = ""
     cloudinary_cloud_name: str = ""
     cloudinary_api_key: str = ""
     cloudinary_api_secret: str = ""
@@ -42,6 +51,11 @@ class Settings(BaseSettings):
     @property
     def admin_email_set(self) -> set[str]:
         return {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
+
+    @property
+    def contact_recipient(self) -> str:
+        first_admin = self.admin_emails.split(",")[0].strip()
+        return self.contact_to_email.strip() or first_admin
 
     @property
     def is_production(self) -> bool:

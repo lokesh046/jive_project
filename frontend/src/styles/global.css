@@ -923,3 +923,16 @@ body.home-hero .hero-3d { min-height: 100svh; padding-top: 92px; z-index: 1; mar
   .spot-1 .spot-card { flex-direction: column; align-items: stretch; max-width: 440px; margin: 0 auto; }
   .spot-1 .spot-photo { flex: none; }
 }
+
+/* Contact form (public page and admin list) */
+.contact-page { max-width: 620px; margin-inline: auto; }
+.contact-page h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1; margin: 6px 0 12px; }
+.form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.contact-cats, .contact-list { list-style: none; margin: 0; padding: 0; }
+.contact-cats li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.contact-add { display: flex; gap: 10px; }
+.contact-h { margin: 36px 0 14px; }
+.contact-list { display: grid; gap: 10px; }
+.contact-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 14px 18px; overflow-wrap: anywhere; }
+.contact-msg { flex-basis: 100%; margin: 0; white-space: pre-wrap; }
+.contact-list small { color: var(--muted); margin-left: auto; }

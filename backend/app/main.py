@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.admin import events as admin_events
 from app.api.auth import routes as auth_routes
-from app.api.public import events, share as share_routes, site as site_routes
+from app.api.public import contact as contact_routes, events, share as share_routes, site as site_routes
 from app.core.config import settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -61,6 +61,7 @@ async def security_headers(request: Request, call_next):
 api = APIRouter(prefix="/api")
 api.include_router(events.router)
 api.include_router(site_routes.router)
+api.include_router(contact_routes.router)
 api.include_router(auth_routes.router)
 api.include_router(admin_events.router)
 app.include_router(api)

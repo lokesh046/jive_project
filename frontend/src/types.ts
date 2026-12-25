@@ -62,3 +62,6 @@ export interface EventInput {
   tags: string[];
   status: EventStatus;
 }
+
+export interface ContactInput { name: string; email: string; phone: string; category: string; message: string; website: string }
+export interface ContactMessage { id: number; name: string; email: string; phone: string; category: string; message: string; emailed: boolean; created_at: string }
