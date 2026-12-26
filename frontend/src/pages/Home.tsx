@@ -134,7 +134,15 @@ export function Home() {
       </section>
       <section className="section about-jive" id="about" aria-labelledby="about-title">
         <figure className="about-media"><img src="/brand/jive-gold-3d-1600.webp" alt="JIVE Experiences" loading="lazy" width={1600} height={583} decoding="async" /></figure>
-        <div className="about-copy"><h2 id="about-title">Some nights<br />stay with you.</h2><p>That moment when the music hits and the whole room moves together. That's what brings us here. That's JIVE.</p><a className="text-link" href="#events">Find your next experience <span aria-hidden="true">↗</span></a></div>
+        <div className="about-copy">
+          <p className="about-kicker">About Jive · Music. People. Culture.</p>
+          <h2 id="about-title">Beyond the<br />Expected</h2>
+          <p>JIVE is a contemporary lifestyle and entertainment house, where artistry, culture and refined creativity converge.</p>
+          <p>Our ambition is to create a lasting presence in the world of entertainment, bringing people and culture together across boundaries.</p>
+          <p>Rooted in creativity and guided by a global outlook, JIVE is dedicated to shaping the future of entertainment with elegance and purpose.</p>
+          <p className="about-closing">Experience the extraordinary.</p>
+          <a className="text-link" href="#events">Find your next experience <span aria-hidden="true">↗</span></a>
+        </div>
       </section>
     </>
   );
